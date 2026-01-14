@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>정보활용능력 - ① 과제정의 → ② 정보탐색전략 수립</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:14px}
+    h1{margin:0 0 6px;font-size:22px}
+    h2{margin:0 0 10px;font-size:18px}
+    p{margin:8px 0;line-height:1.55;color:#333}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{
+      border:1px solid #d7dbe6;background:#fff;color:#111;border-radius:999px;
+      padding:8px 12px;font-weight:900;cursor:pointer
+    }
+    .tab.active{background:#111;color:#fff;border-color:#111}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:820px){.grid{grid-template-columns:1fr}}
+    label{font-weight:800;display:block;margin:10px 0 6px}
+    input[type="text"], textarea, select{
+      width:100%;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:15px;background:#fff;outline:none
+    }
+    textarea{min-height:92px;resize:vertical}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{
+      display:inline-flex;align-items:center;gap:8px;
+      border:1px solid #d7dbe6;border-radius:999px;padding:8px 10px;background:#fafbff
+    }
+    .chip input{transform:scale(1.05)}
+    .hint{font-size:13px;color:#666}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    button{
+      border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;
+      background:#111;color:#fff;cursor:pointer
+    }
+    button.secondary{background:#e9ecf6;color:#111}
+    button.danger{background:#d94848}
+    .out{
+      white-space:pre-wrap;background:#0b1020;color:#e9f1ff;border-radius:14px;
+      padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px
+    }
+    .mini{font-size:12px;color:#777}
+    .hr{height:1px;background:#eef0f6;margin:14px 0}
+    .hidden{display:none}
+    .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .pill{background:#f1f4ff;border:1px solid #d7dbe6;border-radius:999px;padding:6px 10px;font-size:13px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:820px){.two-col{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>정보활용 교육</h1>
+      <p class="hint">① 과제정의 → ② 정보탐색전략 수립을 한 화면에서 연결합니다. 입력은 자동 저장됩니다.</p>
+      <div class="tabs">
+        <button class="tab active" id="tab1" type="button">① 과제정의</button>
+        <button class="tab" id="tab2" type="button">② 정보탐색전략 수립</button>
+      </div>
+      <div class="kpi">
+        <span class="pill" id="status1">① 진행: 0%</span>
+        <span class="pill" id="status2">② 진행: 0%</span>
+      </div>
+    </div>
+
+    <!-- ===== ① 화면 ===== -->
+    <section id="view1">
+      <div class="card">
+        <h2>기본 정보</h2>
+        <div class="grid">
+          <div>
+            <label>이름</label>
+            <input id="name" type="text" placeholder="예: 홍길동" />
+          </div>
+          <div>
+            <label>학년</label>
+            <select id="grade">
+              <option value="">선택</option>
+              <option>중1</option>
+              <option>중2</option>
+              <option>중3</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label>과제/주제(한 줄)</label>
+            <input id="topic" type="text" placeholder="예: 청소년 스마트폰 과의존을 줄이기 위한 방법 조사" />
+          </div>
+          <div>
+            <label>수행 결과물(형태)</label>
+            <select id="product">
+              <option value="">선택</option>
+              <option>보고서</option>
+              <option>발표자료</option>
+              <option>포스터</option>
+              <option>영상</option>
+              <option>인포그래픽</option>
+              <option>기타</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>①-1) 해야 할 정보과제(무엇을 할지) 문장으로 쓰기</h2>
+        <label>핵심 질문(내가 해결하려는 질문)</label>
+        <textarea id="mainQuestion" placeholder="예: 청소년 스마트폰 과의존을 줄이려면 어떤 방법이 효과적일까?"></textarea>
+
+        <label>범위(대상/장소/기간 등)</label>
+        <textarea id="scope" placeholder="예: 대상은 중학생, 기간은 최근 5년, 우리 학교/지역 사례 포함"></textarea>
+
+        <label>최종적으로 알아내야 할 것(핵심 정보요소 3가지 이상)</label>
+        <textarea id="needToKnow" placeholder="예: ① 과의존의 원인 ② 실제 통계 ③ 해결 방법과 근거 ④ 학교에서 할 수 있는 실천 방안"></textarea>
+        <p class="mini">팁: 원인-현황(통계)-해결(근거) 구조로 쓰면 좋아요.</p>
+      </div>
+
+      <div class="card">
+        <h2>①-2) 양(Quantity) 요구조건</h2>
+        <div class="row" id="qtyChips">
+          <label class="chip"><input type="checkbox" value="출처 3개 이상" />출처 3개 이상</label>
+          <label class="chip"><input type="checkbox" value="출처 5개 이상" />출처 5개 이상</label>
+          <label class="chip"><input type="checkbox" value="통계 자료 1개 이상 포함" />통계 1개 이상</label>
+          <label class="chip"><input type="checkbox" value="사례 2개 이상 포함" />사례 2개 이상</label>
+          <label class="chip"><input type="checkbox" value="찬반/다양한 관점 2가지 이상" />관점 2가지 이상</label>
+          <label class="chip"><input type="checkbox" value="분량 A4 1장 이상" />A4 1장 이상</label>
+          <label class="chip"><input type="checkbox" value="분량 A4 2장 이상" />A4 2장 이상</label>
+        </div>
+        <label>추가 ‘양’ 조건(직접 입력)</label>
+        <input id="qtyCustom" type="text" placeholder="예: 인터뷰 1명, 설문 10명, 그래프 2개 등" />
+      </div>
+
+      <div class="card">
+        <h2>①-3) 질(Quality) 요구조건</h2>
+        <div class="row" id="qualChips">
+          <label class="chip"><input type="checkbox" value="신뢰할 수 있는 기관/공식 자료 우선" />공식 자료 우선</label>
+          <label class="chip"><input type="checkbox" value="최신 자료(최근 5년) 중심" />최근 5년 중심</label>
+          <label class="chip"><input type="checkbox" value="근거(데이터/연구/사례)로 설명" />근거로 설명</label>
+          <label class="chip"><input type="checkbox" value="출처를 정확히 기록(제목/기관/날짜/링크)" />출처 정확히</label>
+          <label class="chip"><input type="checkbox" value="광고/의견 글은 구분해서 사용" />광고/의견 구분</label>
+          <label class="chip"><input type="checkbox" value="서로 다른 출처로 교차 확인" />교차 확인</label>
+        </div>
+        <label>추가 ‘질’ 조건(직접 입력)</label>
+        <input id="qualCustom" type="text" placeholder="예: 논문 1개 이상 포함, 정부/연구기관 2곳 이상 등" />
+      </div>
+
+      <div class="card">
+        <h2>①-4) 과제정의 최종 문장</h2>
+        <div class="btns">
+          <button id="make1" type="button">① 문장 생성</button>
+          <button class="secondary" id="copy1" type="button">복사</button>
+          <button class="secondary" id="toStep2" type="button">다음 단계(②) →</button>
+        </div>
+        <div class="hr"></div>
+        <div id="output1" class="out">아직 생성된 내용이 없습니다. ‘① 문장 생성’을 눌러보세요.</div>
+      </div>
+    </section>
+
+    <!-- ===== ② 화면 ===== -->
+    <section id="view2" class="hidden">
+      <div class="card">
+        <h2>② 정보탐색전략 수립</h2>
+        <p class="hint">
+          목표: 문제를 해결하는 데 필요한 <b>정보자료(어떤 정보가 필요한지)</b>와 <b>입수 방법(어디서, 어떻게 찾을지)</b>를 미리 구상해
+          더 효과적으로 정보를 탐색합니다.
+        </p>
+        <div class="btns">
+          <button class="secondary" id="backTo1" type="button">← ①로 돌아가기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>②-1) 필요한 정보자료(정보원) 정하기</h2>
+        <p class="mini">아래에서 필요한 정보원을 체크하고, 왜 필요한지도 짧게 써보세요.</p>
+
+        <div class="two-col">
+          <div>
+            <label>정보원 종류(체크)</label>
+            <div class="row" id="sourceChips">
+              <label class="chip"><input type="checkbox" value="정부/공공기관 자료" />정부/공공기관</label>
+              <label class="chip"><input type="checkbox" value="학교/도서관 책" />책(도서)</label>
+              <label class="chip"><input type="checkbox" value="뉴스 기사" />뉴스</label>
+              <label class="chip"><input type="checkbox" value="통계 자료(그래프/표)" />통계</label>
+              <label class="chip"><input type="checkbox" value="연구/논문(쉽게 풀어쓴 자료 포함)" />연구/논문</label>
+              <label class="chip"><input type="checkbox" value="전문가 인터뷰/강연" />전문가</label>
+              <label class="chip"><input type="checkbox" value="설문/관찰(직접 조사)" />직접 조사</label>
+              <label class="chip"><input type="checkbox" value="영상/다큐" />영상/다큐</label>
+            </div>
+            <label>추가 정보원(직접 입력)</label>
+            <input id="sourceCustom" type="text" placeholder="예: 학교 상담실 자료, 지역 보건소 안내문 등" />
+          </div>
+
+          <div>
+            <label>왜 이 정보원이 필요한가(짧게)</label>
+            <textarea id="sourceWhy" placeholder="예: 통계는 현황을 숫자로 보여주고, 공공기관 자료는 신뢰도가 높아서 필요함"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>②-2) 검색 키워드 만들기</h2>
+        <p class="mini">같은 뜻이라도 말이 다르면 검색 결과가 달라져요. 쉬운 말/전문 말/비슷한 말로 넓혀봅니다.</p>
+
+        <div class="grid">
+          <div>
+            <label>핵심 키워드(주제 핵심 2~4개)</label>
+            <input id="kwCore" type="text" placeholder="예: 스마트폰 과의존, 청소년, 예방법" />
+          </div>
+          <div>
+            <label>비슷한 말/관련어(동의어·연관어)</label>
+            <input id="kwRelated" type="text" placeholder="예: 스마트폰 중독, 디지털 과몰입, 미디어 사용 습관" />
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label>대상/범위 키워드(누구/어디/언제)</label>
+            <input id="kwScope" type="text" placeholder="예: 중학생, 학교, 최근 5년, 한국" />
+          </div>
+          <div>
+            <label>해결 키워드(방법/효과/사례)</label>
+            <input id="kwSolution" type="text" placeholder="예: 예방 교육, 규칙 만들기, 효과, 성공 사례" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>②-3) 어디서 어떻게 찾을까(입수 경로)</h2>
+        <p class="mini">검색창에만 의존하지 않고, “어디에 그런 정보가 있는지”부터 정하면 훨씬 빨라요.</p>
+
+        <label>입수 경로(체크)</label>
+        <div class="row" id="pathChips">
+          <label class="chip"><input type="checkbox" value="포털 검색(네이버/구글 등)" />포털 검색</label>
+          <label class="chip"><input type="checkbox" value="도서관 검색(책/전자책)" />도서관</label>
+          <label class="chip"><input type="checkbox" value="공공기관/정부 사이트" />공공기관</label>
+          <label class="chip"><input type="checkbox" value="뉴스 검색" />뉴스 검색</label>
+          <label class="chip"><input type="checkbox" value="유튜브/다큐 채널" />영상/다큐</label>
+          <label class="chip"><input type="checkbox" value="직접 설문/인터뷰" />직접 조사</label>
+        </div>
+        <label>각 경로에서 “무엇을 찾을지” 계획(짧게)</label>
+        <textarea id="pathPlan" placeholder="예: 공공기관에서 통계와 예방 지침, 도서관에서 원인/해결 관련 책, 직접 설문으로 우리 반 사용 습관 조사"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>②-4) 검색식(검색 문장) 만들어 보기</h2>
+        <p class="mini">키워드를 조합해서 ‘검색 문장’을 2~3개 만들어두면 탐색이 빨라요.</p>
+
+        <div class="grid">
+          <div>
+            <label>검색식 1</label>
+            <input id="query1" type="text" placeholder='예: "청소년 스마트폰 과의존" 예방 방법 통계' />
+          </div>
+          <div>
+            <label>검색식 2</label>
+            <input id="query2" type="text" placeholder='예: 중학생 스마트폰 중독 해결 사례 학교 프로그램' />
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label>검색식 3(선택)</label>
+            <input id="query3" type="text" placeholder='예: 디지털 과몰입 예방 교육 효과 연구' />
+          </div>
+          <div>
+            <label>원하면 자동 생성(버튼)</label>
+            <div class="btns">
+              <button class="secondary" id="autoQuery" type="button">키워드로 검색식 자동 만들기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>②-5) 좋은 자료 고르는 기준 + 기록 계획</h2>
+        <div class="two-col">
+          <div>
+            <label>좋은 자료 기준(체크)</label>
+            <div class="row" id="evalChips">
+              <label class="chip"><input type="checkbox" value="누가 만들었는지(기관/전문가)가 분명함" />출처 분명</label>
+              <label class="chip"><input type="checkbox" value="언제 만들어졌는지(날짜)가 확인됨" />날짜 확인</label>
+              <label class="chip"><input type="checkbox" value="근거(데이터/사례/연구)가 있음" />근거 있음</label>
+              <label class="chip"><input type="checkbox" value="광고/의견 글과 구분됨" />광고 구분</label>
+              <label class="chip"><input type="checkbox" value="다른 자료로 교차 확인 가능" />교차 확인</label>
+            </div>
+            <label>추가 기준(직접 입력)</label>
+            <input id="evalCustom" type="text" placeholder="예: 우리나라 상황과 맞는지, 학생 수준에 맞는지" />
+          </div>
+
+          <div>
+            <label>출처 기록 계획(무엇을 적을까)</label>
+            <textarea id="recordPlan" placeholder="예: 제목, 작성자/기관, 날짜, 핵심 내용 2줄, 링크를 표로 정리"></textarea>
+            <p class="mini">팁: 나중에 표절/출처 문제를 막으려면 ‘처음부터’ 기록해야 합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>②-6) 탐색전략 요약문 만들기</h2>
+        <div class="btns">
+          <button id="make2" type="button">② 전략 요약 생성</button>
+          <button class="secondary" id="copy2" type="button">복사</button>
+        </div>
+        <div class="hr"></div>
+        <div id="output2" class="out">아직 생성된 내용이 없습니다. ‘② 전략 요약 생성’을 눌러보세요.</div>
+      </div>
+    </section>
+
+    <div class="card">
+      <h2>교사용 요약(전체)</h2>
+      <p id="teacherSummary" class="hint">입력하면 여기에 요약이 표시됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // 저장 키
+    // =========================
+    const KEY = "info_literacy_step1_2_v1";
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      // tabs/views
+      tab1: $("tab1"), tab2: $("tab2"),
+      view1: $("view1"), view2: $("view2"),
+      status1: $("status1"), status2: $("status2"),
+
+      // step1 fields
+      name: $("name"), grade: $("grade"), topic: $("topic"), product: $("product"),
+      mainQuestion: $("mainQuestion"), scope: $("scope"), needToKnow: $("needToKnow"),
+      qtyChips: $("qtyChips"), qualChips: $("qualChips"),
+      qtyCustom: $("qtyCustom"), qualCustom: $("qualCustom"),
+      make1: $("make1"), copy1: $("copy1"), toStep2: $("toStep2"),
+      output1: $("output1"),
+
+      // step2 fields
+      backTo1: $("backTo1"),
+      sourceChips: $("sourceChips"), sourceCustom: $("sourceCustom"), sourceWhy: $("sourceWhy"),
+      kwCore: $("kwCore"), kwRelated: $("kwRelated"), kwScope: $("kwScope"), kwSolution: $("kwSolution"),
+      pathChips: $("pathChips"), pathPlan: $("pathPlan"),
+      query1: $("query1"), query2: $("query2"), query3: $("query3"), autoQuery: $("autoQuery"),
+      evalChips: $("evalChips"), evalCustom: $("evalCustom"), recordPlan: $("recordPlan"),
+      make2: $("make2"), copy2: $("copy2"),
+      output2: $("output2"),
+
+      teacherSummary: $("teacherSummary")
+    };
+
+    // =========================
+    // 유틸
+    // =========================
+    function checkedValues(container){
+      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.value.trim())
+        .filter(Boolean);
+    }
+
+    function setCheckedValues(container, values){
+      const set = new Set(values || []);
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = set.has(cb.value));
+    }
+
+    function percent(done, total){
+      if(total <= 0) return 0;
+      return Math.round((done/total)*100);
+    }
+
+    function safeText(s){ return (s || "").trim(); }
+
+    // =========================
+    // 뷰 전환
+    // =========================
+    function goStep(step){
+      const s = step === 2 ? 2 : 1;
+      if(s === 1){
+        els.view1.classList.remove("hidden");
+        els.view2.classList.add("hidden");
+        els.tab1.classList.add("active");
+        els.tab2.classList.remove("active");
+      }else{
+        els.view1.classList.add("hidden");
+        els.view2.classList.remove("hidden");
+        els.tab1.classList.remove("active");
+        els.tab2.classList.add("active");
+      }
+      save({ currentStep: s });
+    }
+
+    // =========================
+    // 진행률(간단 체크)
+    // =========================
+    function updateProgress(){
+      // ①: 핵심 항목 5개(주제/질문/정보요소/양조건 1개 이상 or 커스텀/질조건 1개 이상 or 커스텀)
+      const s1 = [
+        safeText(els.topic.value),
+        safeText(els.mainQuestion.value),
+        safeText(els.needToKnow.value),
+        checkedValues(els.qtyChips).length || safeText(els.qtyCustom.value),
+        checkedValues(els.qualChips).length || safeText(els.qualCustom.value)
+      ];
+      const s1Done = s1.filter(v => !!v).length;
+      const s1Pct = percent(s1Done, 5);
+
+      // ②: 핵심 항목 6개(정보원/키워드/경로/검색식/평가기준/기록계획)
+      const s2 = [
+        checkedValues(els.sourceChips).length || safeText(els.sourceCustom.value),
+        safeText(els.kwCore.value),
+        checkedValues(els.pathChips).length || safeText(els.pathPlan.value),
+        safeText(els.query1.value) || safeText(els.query2.value) || safeText(els.query3.value),
+        checkedValues(els.evalChips).length || safeText(els.evalCustom.value),
+        safeText(els.recordPlan.value)
+      ];
+      const s2Done = s2.filter(v => !!v).length;
+      const s2Pct = percent(s2Done, 6);
+
+      els.status1.textContent = `① 진행: ${s1Pct}%`;
+      els.status2.textContent = `② 진행: ${s2Pct}%`;
+    }
+
+    // =========================
+    // 저장/로드
+    // =========================
+    function snapshot(){
+      return {
+        currentStep: 1,
+        // step1
+        name: safeText(els.name.value),
+        grade: els.grade.value,
+        topic: safeText(els.topic.value),
+        product: els.product.value,
+        mainQuestion: safeText(els.mainQuestion.value),
+        scope: safeText(els.scope.value),
+        needToKnow: safeText(els.needToKnow.value),
+        qtyChecks: checkedValues(els.qtyChips),
+        qualChecks: checkedValues(els.qualChips),
+        qtyCustom: safeText(els.qtyCustom.value),
+        qualCustom: safeText(els.qualCustom.value),
+        output1: els.output1.textContent.startsWith("아직 생성") ? "" : els.output1.textContent,
+
+        // step2
+        sourceChecks: checkedValues(els.sourceChips),
+        sourceCustom: safeText(els.sourceCustom.value),
+        sourceWhy: safeText(els.sourceWhy.value),
+        kwCore: safeText(els.kwCore.value),
+        kwRelated: safeText(els.kwRelated.value),
+        kwScope: safeText(els.kwScope.value),
+        kwSolution: safeText(els.kwSolution.value),
+        pathChecks: checkedValues(els.pathChips),
+        pathPlan: safeText(els.pathPlan.value),
+        query1: safeText(els.query1.value),
+        query2: safeText(els.query2.value),
+        query3: safeText(els.query3.value),
+        evalChecks: checkedValues(els.evalChips),
+        evalCustom: safeText(els.evalCustom.value),
+        recordPlan: safeText(els.recordPlan.value),
+        output2: els.output2.textContent.startsWith("아직 생성") ? "" : els.output2.textContent,
+      };
+    }
+
+    function save(patch={}){
+      const data = snapshot();
+      const merged = { ...data, ...patch };
+      localStorage.setItem(KEY, JSON.stringify(merged));
+      updateTeacherSummary();
+      updateProgress();
+    }
+
+    function load(){
+      const raw = localStorage.getItem(KEY);
+      if(!raw){
+        updateTeacherSummary();
+        updateProgress();
+        return;
+      }
+      try{
+        const d = JSON.parse(raw);
+
+        // step1 restore
+        els.name.value = d.name || "";
+        els.grade.value = d.grade || "";
+        els.topic.value = d.topic || "";
+        els.product.value = d.product || "";
+        els.mainQuestion.value = d.mainQuestion || "";
+        els.scope.value = d.scope || "";
+        els.needToKnow.value = d.needToKnow || "";
+        els.qtyCustom.value = d.qtyCustom || "";
+        els.qualCustom.value = d.qualCustom || "";
+        setCheckedValues(els.qtyChips, d.qtyChecks || []);
+        setCheckedValues(els.qualChips, d.qualChecks || []);
+        if(d.output1) els.output1.textContent = d.output1;
+
+        // step2 restore
+        setCheckedValues(els.sourceChips, d.sourceChecks || []);
+        els.sourceCustom.value = d.sourceCustom || "";
+        els.sourceWhy.value = d.sourceWhy || "";
+        els.kwCore.value = d.kwCore || "";
+        els.kwRelated.value = d.kwRelated || "";
+        els.kwScope.value = d.kwScope || "";
+        els.kwSolution.value = d.kwSolution || "";
+        setCheckedValues(els.pathChips, d.pathChecks || []);
+        els.pathPlan.value = d.pathPlan || "";
+        els.query1.value = d.query1 || "";
+        els.query2.value = d.query2 || "";
+        els.query3.value = d.query3 || "";
+        setCheckedValues(els.evalChips, d.evalChecks || []);
+        els.evalCustom.value = d.evalCustom || "";
+        els.recordPlan.value = d.recordPlan || "";
+        if(d.output2) els.output2.textContent = d.output2;
+
+        updateTeacherSummary();
+        updateProgress();
+
+        // 마지막으로 보고 있던 단계
+        const step = d.currentStep === 2 ? 2 : 1;
+        goStep(step);
+      }catch(e){
+        console.warn("load failed", e);
+        updateTeacherSummary();
+        updateProgress();
+      }
+    }
+
+    // =========================
+    // ① 결과 생성
+    // =========================
+    function generateStep1(){
+      const topic = safeText(els.topic.value);
+      const q = safeText(els.mainQuestion.value);
+      const need = safeText(els.needToKnow.value);
+      const scope = safeText(els.scope.value);
+      const product = els.product.value || "결과물";
+
+      const missing = [];
+      if(!topic) missing.push("주제");
+      if(!q) missing.push("핵심 질문");
+      if(!need) missing.push("핵심 정보요소");
+      if(missing.length){
+        els.output1.textContent =
+          `⚠️ 아직 부족한 항목: ${missing.join(", ")}\n→ 위 항목을 채우고 다시 생성해보세요.`;
+        save();
+        return;
+      }
+
+      const qty = [...checkedValues(els.qtyChips)];
+      if(safeText(els.qtyCustom.value)) qty.push(safeText(els.qtyCustom.value));
+      const qual = [...checkedValues(els.qualChips)];
+      if(safeText(els.qualCustom.value)) qual.push(safeText(els.qualCustom.value));
+
+      const text =
+`【① 과제정의 결과】
+주제: ${topic}
+핵심 질문: ${q}
+범위: ${scope || "(미정)"}
+핵심 정보요소: ${need}
+
+양(Quantity): ${qty.length ? qty.join(" / ") : "(미정)"}
+질(Quality): ${qual.length ? qual.join(" / ") : "(미정)"}
+
+최종 과제정의 문장:
+나는 '${topic}'에 대해 '${q}'를 해결하기 위해 필요한 정보를 찾고 정리한다. 범위는 ${scope || "적절한 대상/기간/장소로 정한다"}로 하며, 특히 ${need}을(를) 중심으로 조사한다. 자료는 ${qty.length ? qty.join(", ") : "필요한 만큼"}를 확보하고, ${qual.length ? qual.join(", ") : "신뢰도와 근거를 고려"}하여 정리한 뒤 '${product}' 형태로 결과물을 완성한다.`;
+
+      els.output1.textContent = text;
+      save();
+    }
+
+    // =========================
+    // ② 검색식 자동 생성
+    // =========================
+    function autoMakeQueries(){
+      const core = safeText(els.kwCore.value);
+      const rel = safeText(els.kwRelated.value);
+      const scope = safeText(els.kwScope.value);
+      const sol = safeText(els.kwSolution.value);
+
+      // core가 없으면 최소 topic 기반
+      const base = core || safeText(els.topic.value) || "주제";
+
+      // 너무 복잡하지 않게 2~3개 조합
+      const q1 = `${scope ? scope + " " : ""}${base} ${sol || "해결 방법"} 통계`;
+      const q2 = `${scope ? scope + " " : ""}${rel || base} ${sol || "예방"} 사례`;
+      const q3 = `${base} ${sol || "효과"} 연구`;
+
+      if(!safeText(els.query1.value)) els.query1.value = q1.trim();
+      if(!safeText(els.query2.value)) els.query2.value = q2.trim();
+      if(!safeText(els.query3.value)) els.query3.value = q3.trim();
+
+      save();
+    }
+
+    // =========================
+    // ② 전략 요약 생성
+    // =========================
+    function generateStep2(){
+      const topic = safeText(els.topic.value);
+      const q = safeText(els.mainQuestion.value);
+
+      const sources = [...checkedValues(els.sourceChips)];
+      if(safeText(els.sourceCustom.value)) sources.push(safeText(els.sourceCustom.value));
+
+      const paths = [...checkedValues(els.pathChips)];
+      const evals = [...checkedValues(els.evalChips)];
+      if(safeText(els.evalCustom.value)) evals.push(safeText(els.evalCustom.value));
+
+      const missing = [];
+      if(!topic) missing.push("①의 주제(주제)");
+      if(!q) missing.push("①의 핵심 질문");
+      if(!sources.length) missing.push("정보원 종류(하나 이상)");
+      if(!safeText(els.kwCore.value)) missing.push("핵심 키워드");
+      if(!(safeText(els.query1.value) || safeText(els.query2.value) || safeText(els.query3.value))) missing.push("검색식(하나 이상)");
+      if(!evals.length) missing.push("좋은 자료 기준(하나 이상)");
+      if(!safeText(els.recordPlan.value)) missing.push("출처 기록 계획");
+
+      if(missing.length){
+        els.output2.textContent =
+          `⚠️ 아직 부족한 항목: ${missing.join(", ")}\n→ 채우고 다시 ‘② 전략 요약 생성’을 눌러보세요.`;
+        save();
+        return;
+      }
+
+      const kw = {
+        core: safeText(els.kwCore.value),
+        related: safeText(els.kwRelated.value),
+        scope: safeText(els.kwScope.value),
+        sol: safeText(els.kwSolution.value),
+      };
+
+      const queries = [safeText(els.query1.value), safeText(els.query2.value), safeText(els.query3.value)].filter(Boolean);
+
+      const pathPlan = safeText(els.pathPlan.value);
+
+      const text =
+`【② 정보탐색전략 수립 결과】
+주제: ${topic}
+해결할 질문: ${q}
+
+필요한 정보자료(정보원):
+- ${sources.join("\n- ")}
+선택 이유: ${safeText(els.sourceWhy.value) || "(미기입)"}
+
+키워드 계획:
+- 핵심 키워드: ${kw.core}
+- 관련어/비슷한 말: ${kw.related || "(미기입)"}
+- 범위 키워드(대상/기간/장소): ${kw.scope || "(미기입)"}
+- 해결 키워드(방법/효과/사례): ${kw.sol || "(미기입)"}
+
+입수 경로(어디서 찾을지):
+- ${paths.length ? paths.join("\n- ") : "(미기입)"}
+경로별 계획: ${pathPlan || "(미기입)"}
+
+검색식(검색 문장):
+- ${queries.join("\n- ")}
+
+좋은 자료를 고르는 기준:
+- ${evals.join("\n- ")}
+
+출처 기록 계획:
+${safeText(els.recordPlan.value)}
+
+탐색전략 요약문(한 문단):
+나는 '${topic}'을(를) 조사하기 위해 ${sources.join(", ")} 같은 정보원을 우선 사용한다. '${q}'를 해결하기 위해 핵심 키워드(${kw.core})와 관련어를 조합해 검색식을 만들고, ${paths.length ? paths.join(", ") : "여러 경로"}에서 자료를 찾는다. 찾은 자료는 ${evals.slice(0,3).join(", ")} 등의 기준으로 좋은 자료인지 확인하고, ${safeText(els.recordPlan.value).split("\n")[0] || "출처 정보를 처음부터 기록"}하는 방식으로 정리한다.`;
+
+      els.output2.textContent = text;
+      save();
+    }
+
+    // =========================
+    // 복사
+    // =========================
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("복사했습니다!");
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        alert("복사했습니다!");
+      }
+    }
+
+    // =========================
+    // 교사용 요약
+    // =========================
+    function updateTeacherSummary(){
+      const topic = safeText(els.topic.value) || "(주제 미기입)";
+      const q = safeText(els.mainQuestion.value) || "(질문 미기입)";
+      const s1q = checkedValues(els.qtyChips).length + (safeText(els.qtyCustom.value) ? 1 : 0);
+      const s1l = checkedValues(els.qualChips).length + (safeText(els.qualCustom.value) ? 1 : 0);
+
+      const src = checkedValues(els.sourceChips).length + (safeText(els.sourceCustom.value) ? 1 : 0);
+      const kw = safeText(els.kwCore.value) ? "있음" : "없음";
+      const qs = (safeText(els.query1.value) || safeText(els.query2.value) || safeText(els.query3.value)) ? "있음" : "없음";
+
+      els.teacherSummary.textContent =
+        `주제: ${topic} | 핵심 질문: ${q} | ① 양조건:${s1q}개 질조건:${s1l}개 | ② 정보원:${src}개 키워드:${kw} 검색식:${qs}`;
+    }
+
+    // =========================
+    // 이벤트 바인딩(자동저장)
+    // =========================
+    const autosaveInputs = [
+      // step1
+      els.name, els.grade, els.topic, els.product, els.mainQuestion, els.scope, els.needToKnow, els.qtyCustom, els.qualCustom,
+      // step2
+      els.sourceCustom, els.sourceWhy, els.kwCore, els.kwRelated, els.kwScope, els.kwSolution,
+      els.pathPlan, els.query1, els.query2, els.query3, els.evalCustom, els.recordPlan
+    ];
+    autosaveInputs.forEach(el => el.addEventListener("input", () => save()));
+    els.qtyChips.addEventListener("change", () => save());
+    els.qualChips.addEventListener("change", () => save());
+    els.sourceChips.addEventListener("change", () => save());
+    els.pathChips.addEventListener("change", () => save());
+    els.evalChips.addEventListener("change", () => save());
+
+    // 탭/버튼
+    els.tab1.addEventListener("click", () => goStep(1));
+    els.tab2.addEventListener("click", () => goStep(2));
+
+    els.make1.addEventListener("click", generateStep1);
+    els.copy1.addEventListener("click", () => copyText(els.output1.textContent));
+    els.toStep2.addEventListener("click", () => {
+      // ① 핵심이 비어있으면 경고 후 이동은 허용(수업 흐름에 따라)
+      goStep(2);
+    });
+
+    els.backTo1.addEventListener("click", () => goStep(1));
+
+    els.autoQuery.addEventListener("click", autoMakeQueries);
+    els.make2.addEventListener("click", generateStep2);
+    els.copy2.addEventListener("click", () => copyText(els.output2.textContent));
+
+    // 초기 로드
+    load();
+  </script>
+</body>
+</html>

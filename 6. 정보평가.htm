@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>⑥ 정보 평가 - 과정/결과물 + 자기/상호/교사평가</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:1200px;margin:0 auto;padding:22px}
+    .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:12px}
+    h1{margin:0 0 6px;font-size:22px}
+    h2{margin:0 0 10px;font-size:18px}
+    h3{margin:0 0 8px;font-size:15px}
+    p{margin:8px 0;line-height:1.55;color:#333}
+    .hint{font-size:13px;color:#666}
+    .mini{font-size:12px;color:#777}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    button{
+      border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;
+      background:#111;color:#fff;cursor:pointer
+    }
+    button.secondary{background:#e9ecf6;color:#111}
+    button.danger{background:#d94848}
+    input[type="text"], select, textarea{
+      width:100%;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:14px;background:#fff;outline:none
+    }
+    textarea{min-height:120px;resize:vertical}
+    .pill{display:inline-flex;gap:8px;align-items:center;background:#f1f4ff;border:1px solid #d7dbe6;border-radius:999px;padding:6px 10px;font-size:13px}
+    .hr{height:1px;background:#eef0f6;margin:14px 0}
+    .rubric{border:1px solid #e7e9f2;border-radius:16px;background:#fcfcff;padding:12px}
+    .rubric .item{border:1px solid #e7e9f2;border-radius:14px;background:#fff;padding:12px;margin-bottom:10px}
+    .rubric .item:last-child{margin-bottom:0}
+    .topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+    .tag{font-size:12px;border:1px solid #d7dbe6;border-radius:999px;padding:4px 8px;background:#fafbff}
+    .scoreRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .scoreRow label{font-weight:900;font-size:13px}
+    .scoreRow input[type="range"]{width:220px}
+    .out{
+      white-space:pre-wrap;background:#0b1020;color:#e9f1ff;border-radius:14px;
+      padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px
+    }
+    .smallBox{border:1px solid #e7e9f2;border-radius:14px;background:#fff;padding:10px}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid #d7dbe6;border-bottom-width:2px;border-radius:8px;padding:2px 6px;background:#fff;font-size:12px}
+    .warn{background:#fff7e6;border:1px solid #ffe2a8;border-radius:14px;padding:10px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>⑥ 정보 평가: 과정 효율성 + 결과물 품질 (자기/상호/교사평가)</h1>
+    <p class="hint">
+      목표: 결과물(보고서/추천안)만 평가하는 것이 아니라, <b>정보활용 과정 전체(①~⑤)</b>가 효율적이었는지도 점검합니다.
+      평가는 <b>교사/사서교사</b>, <b>학생 자기평가</b>, <b>학생 상호평가</b>로 진행할 수 있습니다.
+    </p>
+
+    <div class="row">
+      <span class="pill">평가자 유형 <b id="whoPill">-</b></span>
+      <span class="pill">총점(100) <b id="totalScore">0</b></span>
+      <span class="pill">결과물(50) <b id="productScore">0</b></span>
+      <span class="pill">과정(50) <b id="processScore">0</b></span>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="secondary" id="load5">⑤ 결과물 불러오기</button>
+      <button class="secondary" id="calc">점수 계산</button>
+      <button class="secondary" id="save">저장</button>
+      <button class="secondary" id="export">CSV 저장</button>
+      <button class="danger" id="reset">리셋</button>
+    </div>
+
+    <div class="warn" style="margin-top:12px;">
+      <div class="mini">
+        ※ 상호평가를 할 때는 “친구를 평가한다”가 아니라, <b>근거를 보고 도움 되는 피드백을 주는 활동</b>으로 안내하면 좋아요.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>기본 정보</h2>
+      <div class="row">
+        <div style="flex:1 1 240px;">
+          <label class="mini">평가자 유형</label>
+          <select id="who">
+            <option value="교사/사서교사">교사/사서교사</option>
+            <option value="자기평가(학생)">자기평가(학생)</option>
+            <option value="상호평가(학생→학생)">상호평가(학생→학생)</option>
+          </select>
+        </div>
+        <div style="flex:1 1 240px;">
+          <label class="mini">평가 대상(이름/모둠)</label>
+          <input id="target" type="text" placeholder="예: 2학년 3반 4모둠 또는 홍길동" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div style="flex:1 1 240px;">
+          <label class="mini">평가자(이름)</label>
+          <input id="evaluator" type="text" placeholder="예: 김OO" />
+        </div>
+        <div style="flex:1 1 240px;">
+          <label class="mini">결과물 유형</label>
+          <select id="productType">
+            <option value="보고서">보고서</option>
+            <option value="의사결정(추천안)">의사결정(추천안)</option>
+            <option value="발표(슬라이드)">발표(슬라이드)</option>
+            <option value="포스터/인포그래픽">포스터/인포그래픽</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>결과물(요약/붙여넣기)</h2>
+      <p class="mini">⑤에서 만든 결과물을 불러오거나, 여기 붙여넣고 평가할 수 있어요.</p>
+      <textarea id="productText" placeholder="⑤ 결과물 텍스트가 여기 들어옵니다(또는 직접 붙여넣기)."></textarea>
+
+      <div class="hr"></div>
+
+      <h2>강점 1개 / 개선점 1개</h2>
+      <div class="row">
+        <div style="flex:1 1 280px;">
+          <label class="mini">강점(잘 된 점)</label>
+          <input id="plus" type="text" placeholder="예: 근거가 들어가서 설득력이 높다." />
+        </div>
+        <div style="flex:1 1 280px;">
+          <label class="mini">개선점(다음에 보완)</label>
+          <input id="delta" type="text" placeholder="예: 결론에서 실행 계획을 더 구체적으로 쓰면 좋겠다." />
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2>자동 피드백 문장(복사해서 사용)</h2>
+      <div class="out" id="autoFeedback">점수를 계산하면 자동 피드백이 생성됩니다.</div>
+    </div>
+
+    <div class="card">
+      <h2>평가 루브릭(총 100점)</h2>
+      <p class="hint">
+        결과물 50점 + 과정 50점. 각 항목은 1~5점(가중치 반영)으로 평가합니다.
+      </p>
+
+      <div class="rubric" id="rubric"></div>
+
+      <div class="hr"></div>
+
+      <h2>진단 질문(과정 효율성 체크)</h2>
+      <div class="smallBox">
+        <p class="mini" style="margin:0 0 8px;">
+          아래 질문은 “과정을 얼마나 효율적으로 했는지” 스스로 점검하는 용도입니다(점수에는 간단히 반영).
+        </p>
+        <label class="mini">가장 시간을 많이 쓴 단계는?</label>
+        <select id="timeSink">
+          <option value="① 과제정의">① 과제정의</option>
+          <option value="② 탐색전략 수립">② 탐색전략 수립</option>
+          <option value="③ 탐색/접근">③ 탐색/접근</option>
+          <option value="④ 정보 이용">④ 정보 이용</option>
+          <option value="⑤ 종합/재구성">⑤ 종합/재구성</option>
+        </select>
+
+        <div style="height:10px"></div>
+
+        <label class="mini">이번에는 무엇이 가장 도움이 되었나?</label>
+        <select id="mostHelpful">
+          <option value="키워드(검색어) 설정">키워드(검색어) 설정</option>
+          <option value="출처 확인(신뢰도)">출처 확인(신뢰도)</option>
+          <option value="근거문장 추출">근거문장 추출</option>
+          <option value="카드 분류(팩트/근거/사례/해결)">카드 분류(팩트/근거/사례/해결)</option>
+          <option value="서론-본론-결론 재구성">서론-본론-결론 재구성</option>
+        </select>
+
+        <div style="height:10px"></div>
+
+        <label class="mini">다음에는 무엇을 바꾸면 더 효율적일까?</label>
+        <input id="nextPlan" type="text" placeholder="예: 검색어를 더 구체적으로 정하고, 중복 자료를 빨리 걸러내기" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================
+   ⑥ 정보 평가(과정+결과물) + 자기/상호/교사평가
+   - ⑤ 결과물 불러오기: localStorage key = info_synthesis_step5_v1 (report)
+   - 루브릭: 10개 항목(결과물 5 + 과정 5), 각 1~5점, 가중치 합 = 100
+   - 자동 피드백 생성, CSV 저장
+========================================= */
+
+const KEY6 = "info_evaluation_step6_v1";
+const KEY5 = "info_synthesis_step5_v1";
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  whoPill: $("whoPill"),
+  totalScore: $("totalScore"),
+  productScore: $("productScore"),
+  processScore: $("processScore"),
+
+  load5: $("load5"),
+  calc: $("calc"),
+  save: $("save"),
+  export: $("export"),
+  reset: $("reset"),
+
+  who: $("who"),
+  target: $("target"),
+  evaluator: $("evaluator"),
+  productType: $("productType"),
+  productText: $("productText"),
+  plus: $("plus"),
+  delta: $("delta"),
+  autoFeedback: $("autoFeedback"),
+
+  rubric: $("rubric"),
+
+  timeSink: $("timeSink"),
+  mostHelpful: $("mostHelpful"),
+  nextPlan: $("nextPlan")
+};
+
+const rubricItems = [
+  // 결과물 50점
+  {id:"P1", group:"결과물", name:"주장/목적이 분명함", desc:"무엇을 말하려는지 한눈에 알 수 있다.", weight:10},
+  {id:"P2", group:"결과물", name:"근거 사용(팩트·데이터·사례)", desc:"근거가 들어가고, 근거가 주장과 연결된다.", weight:10},
+  {id:"P3", group:"결과물", name:"구성(서론-본론-결론)", desc:"내용 흐름이 자연스럽고 읽기 쉽다.", weight:10},
+  {id:"P4", group:"결과물", name:"출처 제시와 신뢰도", desc:"출처를 적고, 믿을만한 자료를 골랐다.", weight:10},
+  {id:"P5", group:"결과물", name:"실행 가능/설득력", desc:"제안이 현실적이고 설득력이 있다.", weight:10},
+
+  // 과정 50점
+  {id:"C1", group:"과정", name:"① 과제정의의 적절성", desc:"핵심 질문/범위를 적절하게 정했다.", weight:10},
+  {id:"C2", group:"과정", name:"② 탐색전략의 적절성", desc:"키워드와 자료 종류를 계획하고 탐색했다.", weight:10},
+  {id:"C3", group:"과정", name:"③ 탐색/접근의 효율성", desc:"필요한 정보를 빠르게 찾고 불필요한 자료를 걸렀다.", weight:10},
+  {id:"C4", group:"과정", name:"④ 정보 이용의 정확성", desc:"읽고/보고/듣고 필요한 정보를 제대로 추출했다.", weight:10},
+  {id:"C5", group:"과정", name:"⑤ 종합/재구성의 완성도", desc:"여러 정보를 엮어 자기 말로 정리했다.", weight:10}
+];
+
+const state = {
+  scores: {}, // itemId -> 1..5
+};
+
+// ---------- 유틸 ----------
+function nowStamp(){
+  const d = new Date();
+  const p = (x)=>String(x).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+function load(){
+  const raw = localStorage.getItem(KEY6);
+  if(!raw) return;
+  try{
+    const d = JSON.parse(raw);
+    if(d.scores) state.scores = d.scores;
+
+    if(typeof d.who==="string") ui.who.value = d.who;
+    if(typeof d.target==="string") ui.target.value = d.target;
+    if(typeof d.evaluator==="string") ui.evaluator.value = d.evaluator;
+    if(typeof d.productType==="string") ui.productType.value = d.productType;
+    if(typeof d.productText==="string") ui.productText.value = d.productText;
+    if(typeof d.plus==="string") ui.plus.value = d.plus;
+    if(typeof d.delta==="string") ui.delta.value = d.delta;
+
+    if(typeof d.timeSink==="string") ui.timeSink.value = d.timeSink;
+    if(typeof d.mostHelpful==="string") ui.mostHelpful.value = d.mostHelpful;
+    if(typeof d.nextPlan==="string") ui.nextPlan.value = d.nextPlan;
+  }catch(e){}
+}
+
+function save(){
+  localStorage.setItem(KEY6, JSON.stringify({
+    scores: state.scores,
+    who: ui.who.value,
+    target: ui.target.value,
+    evaluator: ui.evaluator.value,
+    productType: ui.productType.value,
+    productText: ui.productText.value,
+    plus: ui.plus.value,
+    delta: ui.delta.value,
+    timeSink: ui.timeSink.value,
+    mostHelpful: ui.mostHelpful.value,
+    nextPlan: ui.nextPlan.value
+  }));
+}
+
+function resetAll(){
+  localStorage.removeItem(KEY6);
+  state.scores = {};
+  ui.target.value = "";
+  ui.evaluator.value = "";
+  ui.productText.value = "";
+  ui.plus.value = "";
+  ui.delta.value = "";
+  ui.nextPlan.value = "";
+  renderRubric();
+  calcScores();
+  ui.autoFeedback.textContent = "점수를 계산하면 자동 피드백이 생성됩니다.";
+}
+
+// ---------- ⑤ 불러오기 ----------
+function loadFromStep5(){
+  const raw = localStorage.getItem(KEY5);
+  if(!raw){
+    alert("⑤ 저장 데이터를 찾지 못했어요. ⑤에서 결과물을 만든 뒤 다시 시도해보세요.");
+    return;
+  }
+  try{
+    const d = JSON.parse(raw);
+    const report = (typeof d.report === "string") ? d.report : "";
+    if(report){
+      ui.productText.value = report;
+      alert("⑤ 결과물을 불러왔습니다.");
+    }else{
+      alert("⑤에서 결과물 텍스트를 찾지 못했어요. (⑤에서 '보고서 자동 생성'을 먼저 눌러보세요.)");
+    }
+  }catch(e){
+    alert("⑤ 데이터 읽기에 실패했어요.");
+  }
+}
+
+// ---------- 루브릭 렌더 ----------
+function renderRubric(){
+  ui.rubric.innerHTML = "";
+
+  const groupOrder = ["결과물", "과정"];
+  for(const group of groupOrder){
+    const wrap = document.createElement("div");
+    wrap.className = "item";
+    wrap.innerHTML = `
+      <div class="topline">
+        <div>
+          <h3>${group} 평가</h3>
+          <div class="row">
+            <span class="tag">${group==="결과물" ? "총 50점" : "총 50점"}</span>
+            <span class="tag">각 항목 1~5점</span>
+          </div>
+        </div>
+      </div>
+      <div id="group_${group}"></div>
+    `;
+    ui.rubric.appendChild(wrap);
+
+    const host = wrap.querySelector(`#group_${group}`);
+    rubricItems.filter(x => x.group===group).forEach(item => {
+      const val = clamp(Number(state.scores[item.id] ?? 3), 1, 5);
+      state.scores[item.id] = val;
+
+      const el = document.createElement("div");
+      el.className = "smallBox";
+      el.style.marginTop = "10px";
+      el.innerHTML = `
+        <div class="topline">
+          <div>
+            <div style="font-weight:950;">${item.name} <span class="tag">${item.weight}점</span></div>
+            <div class="mini">${item.desc}</div>
+          </div>
+          <div class="tag" id="label_${item.id}">현재: ${val}점</div>
+        </div>
+        <div class="scoreRow">
+          <label>1</label>
+          <input type="range" min="1" max="5" step="1" value="${val}" data-id="${item.id}">
+          <label>5</label>
+        </div>
+      `;
+      host.appendChild(el);
+
+      el.querySelector('input[type="range"]').addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.scores[item.id] = v;
+        const lbl = document.getElementById(`label_${item.id}`);
+        if(lbl) lbl.textContent = `현재: ${v}점`;
+        calcScores(false);
+        save();
+      });
+    });
+  }
+}
+
+// ---------- 점수 계산 ----------
+function calcScores(withAlert=true){
+  ui.whoPill.textContent = ui.who.value;
+
+  let product = 0;
+  let process = 0;
+
+  for(const item of rubricItems){
+    const v = clamp(Number(state.scores[item.id] ?? 3), 1, 5);
+    // 1~5를 가중치 비율로 환산: (v/5)*weight
+    const pts = (v / 5) * item.weight;
+    if(item.group === "결과물") product += pts;
+    else process += pts;
+  }
+
+  // 과정 효율성 체크(아주 약하게 +0~2 보정: 다음 계획 작성 여부 등)
+  let bonus = 0;
+  const plan = ui.nextPlan.value.trim();
+  if(plan.length >= 10) bonus += 1; // 다음 개선 계획이 구체적이면 +1
+  const plus = ui.plus.value.trim();
+  const delta = ui.delta.value.trim();
+  if(plus && delta) bonus += 1; // 강점/개선점 둘 다 쓰면 +1
+  bonus = clamp(bonus, 0, 2);
+
+  const total = clamp(product + process + bonus, 0, 100);
+
+  ui.productScore.textContent = String(Math.round(product));
+  ui.processScore.textContent = String(Math.round(process));
+  ui.totalScore.textContent = String(Math.round(total));
+
+  makeAutoFeedback(Math.round(product), Math.round(process), Math.round(total), bonus);
+
+  if(withAlert){
+    alert(`계산 완료!\n결과물: ${Math.round(product)} / 50\n과정: ${Math.round(process)} / 50\n보정: +${bonus}\n총점: ${Math.round(total)} / 100`);
+  }
+}
+
+// ---------- 자동 피드백 ----------
+function levelText(score){
+  if(score >= 85) return "아주 우수";
+  if(score >= 70) return "우수";
+  if(score >= 55) return "보통";
+  return "보완 필요";
+}
+
+function makeAutoFeedback(product, process, total, bonus){
+  const who = ui.who.value;
+  const target = ui.target.value.trim() || "평가 대상";
+  const productType = ui.productType.value;
+
+  // 낮은 항목 2개 찾아서 개선 문장 만들기
+  const ranked = rubricItems
+    .map(it => ({it, v: clamp(Number(state.scores[it.id] ?? 3),1,5)}))
+    .sort((a,b)=>a.v-b.v);
+
+  const low = ranked.slice(0,2).map(x => x.it.name);
+
+  const plus = ui.plus.value.trim();
+  const delta = ui.delta.value.trim();
+  const timeSink = ui.timeSink.value;
+  const helpful = ui.mostHelpful.value;
+  const nextPlan = ui.nextPlan.value.trim();
+
+  let msg = "";
+  msg += `${who} 기준으로 ${target}의 ${productType}을(를) 평가한 결과, 총점은 ${total}점(${levelText(total)})이다.\n`;
+  msg += `결과물은 ${product}점, 과정은 ${process}점으로 나타났다.\n`;
+
+  if(plus){
+    msg += `잘 된 점: ${plus}\n`;
+  }else{
+    msg += `잘 된 점: 근거와 구성이 있는 부분을 찾아 한 문장으로 정리해보면 좋다.\n`;
+  }
+
+  if(delta){
+    msg += `보완할 점: ${delta}\n`;
+  }else{
+    msg += `보완할 점: ${low.join(", ")} 부분을 더 신경 쓰면 완성도가 올라간다.\n`;
+  }
+
+  msg += `과정 점검: 가장 시간이 많이 든 단계는 ${timeSink}이며, 이번 활동에서 도움이 된 것은 ${helpful}이다.\n`;
+
+  if(nextPlan){
+    msg += `다음 계획: ${nextPlan}\n`;
+  }else{
+    msg += `다음 계획: 검색어를 더 구체적으로 정하고, 출처를 빠르게 비교한 뒤, 카드 분류를 먼저 하는 방법을 시도해보자.\n`;
+  }
+
+  if(bonus){
+    msg += `참고: 강점/개선점과 다음 계획이 구체적이어서 과정 반성이 잘 드러났다.\n`;
+  }
+
+  ui.autoFeedback.textContent = msg;
+}
+
+// ---------- CSV 저장 ----------
+function exportCSV(){
+  const stamp = nowStamp();
+
+  const base = {
+    time: stamp,
+    who: ui.who.value,
+    evaluator: ui.evaluator.value.trim(),
+    target: ui.target.value.trim(),
+    productType: ui.productType.value,
+    productScore: ui.productScore.textContent,
+    processScore: ui.processScore.textContent,
+    totalScore: ui.totalScore.textContent,
+    plus: ui.plus.value.trim(),
+    delta: ui.delta.value.trim(),
+    timeSink: ui.timeSink.value,
+    mostHelpful: ui.mostHelpful.value,
+    nextPlan: ui.nextPlan.value.trim()
+  };
+
+  // 항목별 점수 행
+  const rows = rubricItems.map(it => ({
+    ...base,
+    itemGroup: it.group,
+    itemId: it.id,
+    itemName: it.name,
+    weight: it.weight,
+    raw1to5: state.scores[it.id] ?? 3
+  }));
+
+  const headers = Object.keys(rows[0]);
+
+  function cell(s){
+    const t = String(s ?? "");
+    if(/[,"\n]/.test(t)) return `"${t.replaceAll('"','""')}"`;
+    return t;
+  }
+
+  const csv = [headers.map(cell).join(",")]
+    .concat(rows.map(r => headers.map(h => cell(r[h])).join(",")))
+    .join("\n");
+
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `step6_evaluation_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ---------- 이벤트 ----------
+function init(){
+  load();
+  renderRubric();
+
+  ui.whoPill.textContent = ui.who.value;
+  ui.who.addEventListener("change", () => {
+    ui.whoPill.textContent = ui.who.value;
+    save();
+  });
+
+  ui.load5.addEventListener("click", loadFromStep5);
+  ui.calc.addEventListener("click", () => calcScores(true));
+  ui.save.addEventListener("click", () => { save(); alert("저장했어요."); });
+  ui.export.addEventListener("click", exportCSV);
+  ui.reset.addEventListener("click", resetAll);
+
+  // 입력 변경 시 저장
+  ["target","evaluator","productType","productText","plus","delta","timeSink","mostHelpful","nextPlan"].forEach(id=>{
+    $(id).addEventListener("input", save);
+    $(id).addEventListener("change", save);
+  });
+
+  calcScores(false);
+}
+init();
+</script>
+</body>
+</html>

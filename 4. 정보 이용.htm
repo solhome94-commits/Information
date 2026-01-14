@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>정보 이용(읽기·보기·듣기) - ④ 필요한 정보 추출</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:1100px;margin:0 auto;padding:22px}
+    .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:12px}
+    h1{margin:0 0 6px;font-size:22px}
+    h2{margin:0 0 10px;font-size:18px}
+    p{margin:8px 0;line-height:1.55;color:#333}
+    .hint{font-size:13px;color:#666}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{border:1px solid #d7dbe6;background:#fff;color:#111;border-radius:999px;padding:8px 12px;font-weight:900;cursor:pointer}
+    .tab.active{background:#111;color:#fff;border-color:#111}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input[type="text"], select, textarea{
+      width:100%;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:15px;background:#fff;outline:none
+    }
+    textarea{min-height:120px;resize:vertical}
+    button{
+      border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;
+      background:#111;color:#fff;cursor:pointer
+    }
+    button.secondary{background:#e9ecf6;color:#111}
+    button.danger{background:#d94848}
+    .pill{display:inline-flex;gap:8px;align-items:center;background:#f1f4ff;border:1px solid #d7dbe6;border-radius:999px;padding:6px 10px;font-size:13px}
+    .bar{height:10px;background:#eef0f6;border-radius:999px;overflow:hidden}
+    .bar > div{height:100%;width:0%;background:#111}
+    .box{border:1px solid #e7e9f2;border-radius:14px;padding:12px;background:#fcfcff}
+    .out{
+      white-space:pre-wrap;background:#0b1020;color:#e9f1ff;border-radius:14px;
+      padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px
+    }
+    .mini{font-size:12px;color:#777}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid #d7dbe6;border-bottom-width:2px;border-radius:8px;padding:2px 6px;background:#fff;font-size:12px}
+    .item{border:1px solid #e7e9f2;border-radius:14px;padding:12px;background:#fff}
+    .item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+    .tag{font-size:12px;border:1px solid #d7dbe6;border-radius:999px;padding:4px 8px;background:#fafbff}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .title{font-weight:950;font-size:15px;margin:0}
+    .snippet{margin:8px 0 0;color:#444;font-size:13.5px;line-height:1.55}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    mark{padding:0 2px;border-radius:4px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>④ 정보 이용: 읽고·보고·듣고 → 필요한 정보 추출</h1>
+    <p class="hint">
+      목표: 자료를 <b>읽기(글)</b>, <b>보기(표/그래프)</b>, <b>듣기(대본/오디오)</b>로 접한 뒤,
+      과제(핵심 질문)에 필요한 정보를 <b>추출(팩트/근거/사례)</b>하고 <b>근거문장 + 출처</b>로 정리합니다.
+    </p>
+
+    <div class="row">
+      <span class="pill">주제 <b id="topicPill">(불러오는 중)</b></span>
+      <span class="pill">핵심 질문 <b id="questionPill">(불러오는 중)</b></span>
+      <span class="pill">추출 개수 <b id="cnt">0</b>/6</span>
+      <span class="pill">정확도 힌트(키워드) <b id="kwPill">-</b></span>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <button class="secondary" id="go3">← ③ 탐색/접근(게임)으로</button>
+      <button class="secondary" id="import3">③ 노트/팩트 불러오기</button>
+      <button class="secondary" id="reset">리셋</button>
+      <button class="secondary" id="export">CSV 저장</button>
+    </div>
+
+    <div class="bar" style="margin-top:10px;"><div id="progress"></div></div>
+    <p class="mini" id="mission">
+      미션: 자료 3종(읽기/보기/듣기) 중에서 <b>과제에 필요한 정보 6개</b>를 추출하고, 각 정보마다 <b>근거문장 + 출처</b>를 남기세요.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>단계 연결(선택)</h2>
+    <p class="hint">
+      ③에서 탐색한 뒤 ④로 오면 더 자연스럽습니다. 단독 사용도 가능해요.
+      ③ 파일이 따로 있다면, ③ 화면에 아래 파일명을 링크로 넣어주세요: <span class="kbd">step4_use.html</span>
+      (여기서는 “돌아가기 버튼”만 제공하고, 실제 파일 이동은 수업 환경에 맞게 링크를 바꾸면 됩니다.)
+    </p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>자료 모음(읽기/보기/듣기)</h2>
+
+      <div class="tabs">
+        <button class="tab active" id="tabRead" type="button">읽기</button>
+        <button class="tab" id="tabView" type="button">보기</button>
+        <button class="tab" id="tabListen" type="button">듣기</button>
+      </div>
+
+      <div id="viewRead" style="margin-top:10px;">
+        <div class="item">
+          <div class="top">
+            <div>
+              <p class="title">[읽기 자료] 청소년 디지털 사용 습관 개선 요약문</p>
+              <div class="meta">
+                <span class="tag">공공기관</span><span class="tag">2023</span><span class="tag">근거 있음</span>
+                <span class="tag">가상 URL: https://example.edu/R1</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="secondary" data-open="read" type="button">열기</button>
+              <button data-extract-mode="read" type="button">추출 모드</button>
+            </div>
+          </div>
+          <p class="snippet">원인-현황-해결을 한 문서에서 정리한 자료(수업용).</p>
+        </div>
+        <div class="box" id="readBox" style="display:none;margin-top:10px;"></div>
+      </div>
+
+      <div id="viewView" style="margin-top:10px;display:none;">
+        <div class="item">
+          <div class="top">
+            <div>
+              <p class="title">[보기 자료] 사용시간 그래프(설명 포함)</p>
+              <div class="meta">
+                <span class="tag">통계</span><span class="tag">2022</span><span class="tag">근거 있음</span>
+                <span class="tag">가상 URL: https://example.edu/V1</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="secondary" data-open="view" type="button">열기</button>
+              <button data-extract-mode="view" type="button">추출 모드</button>
+            </div>
+          </div>
+          <p class="snippet">표/그래프를 보고 수치·비교·변화 같은 정보를 뽑아내는 연습.</p>
+        </div>
+        <div class="box" id="viewBox" style="display:none;margin-top:10px;"></div>
+      </div>
+
+      <div id="viewListen" style="margin-top:10px;display:none;">
+        <div class="item">
+          <div class="top">
+            <div>
+              <p class="title">[듣기 자료] 상담 전문가 인터뷰(대본)</p>
+              <div class="meta">
+                <span class="tag">전문가</span><span class="tag">2020</span><span class="tag">근거 있음</span>
+                <span class="tag">가상 URL: https://example.edu/L1</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="secondary" data-open="listen" type="button">열기</button>
+              <button data-extract-mode="listen" type="button">추출 모드</button>
+            </div>
+          </div>
+          <p class="snippet">듣기(대본)에서 ‘핵심 조언/근거/예시’를 골라내는 연습.</p>
+        </div>
+        <div class="box" id="listenBox" style="display:none;margin-top:10px;"></div>
+      </div>
+
+      <div class="hr"></div>
+      <p class="mini">
+        추출 모드: 글/표/대본에서 <b>드래그(선택)</b>하면, 선택한 문장이 자동으로 “근거문장” 칸에 들어갑니다.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>추출 카드 만들기</h2>
+      <p class="hint">
+        “필요한 정보”는 보통 <b>팩트(사실)</b>, <b>근거(데이터/연구)</b>, <b>사례</b>, <b>해결 방법</b> 형태로 나타납니다.
+      </p>
+
+      <label>정보 유형</label>
+      <select id="kind">
+        <option value="팩트(사실)">팩트(사실)</option>
+        <option value="근거(연구/데이터)">근거(연구/데이터)</option>
+        <option value="사례">사례</option>
+        <option value="해결 방법">해결 방법</option>
+        <option value="관점(장단점)">관점(장단점)</option>
+      </select>
+
+      <label>추출한 정보(한 문장)</label>
+      <input id="info" type="text" placeholder="예: 주말 사용 시간이 평일보다 길게 나타난다." />
+
+      <label>근거문장(자료에서 그대로 가져오기)</label>
+      <textarea id="evidence" placeholder="추출 모드에서 문장을 드래그하면 자동 입력됩니다."></textarea>
+
+      <div class="grid">
+        <div>
+          <label>출처(자료)</label>
+          <select id="source">
+            <option value="읽기 자료 R1">읽기 자료 R1</option>
+            <option value="보기 자료 V1">보기 자료 V1</option>
+            <option value="듣기 자료 L1">듣기 자료 L1</option>
+            <option value="③에서 가져온 출처">③에서 가져온 출처</option>
+          </select>
+        </div>
+        <div>
+          <label>출처 링크(가상/실제)</label>
+          <input id="url" type="text" placeholder="예: https://example.edu/R1" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button id="add">추출 카드 추가</button>
+        <button class="secondary" id="autoCheck">키워드 점검</button>
+      </div>
+
+      <div class="hr"></div>
+      <div class="out" id="cards">아직 추출 카드가 없습니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================
+   ④ 정보 이용(읽기·보기·듣기) → 추출
+   - ③ 게임(localStorage: info_search_game_step3_v1)의 노트/추출팩트/선정자료를 불러와 활용 가능
+   - 추출 모드: 문장 드래그 → 근거문장 자동 입력
+   - 미션: 6개 카드 생성 + 출처/근거 포함
+   - CSV 저장
+========================================= */
+
+const KEY4 = "info_use_step4_v1";
+const KEY3 = "info_search_game_step3_v1";
+const STRATEGY_KEYS = ["info_literacy_step1_2_v1", "taskDefinition_v1"];
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  topicPill: $("topicPill"),
+  questionPill: $("questionPill"),
+  kwPill: $("kwPill"),
+  cnt: $("cnt"),
+  progress: $("progress"),
+  go3: $("go3"),
+  import3: $("import3"),
+  reset: $("reset"),
+  export: $("export"),
+
+  tabRead: $("tabRead"), tabView: $("tabView"), tabListen: $("tabListen"),
+  viewRead: $("viewRead"), viewView: $("viewView"), viewListen: $("viewListen"),
+
+  readBox: $("readBox"),
+  viewBox: $("viewBox"),
+  listenBox: $("listenBox"),
+
+  kind: $("kind"),
+  info: $("info"),
+  evidence: $("evidence"),
+  source: $("source"),
+  url: $("url"),
+  add: $("add"),
+  autoCheck: $("autoCheck"),
+  cards: $("cards")
+};
+
+const state = {
+  strategy:{ topic:"", question:"", kwCore:"", kwScope:"", kwSolution:"" },
+  extractMode:null, // "read" | "view" | "listen"
+  cards: [] // {kind, info, evidence, source, url, ts}
+};
+
+// ------- 샘플 자료(중학생 수준) -------
+const READ_TEXT = `
+청소년의 디지털 사용은 학습과 소통에 도움을 줄 수 있지만, 사용 시간이 늘어나면 수면과 집중에 영향을 줄 수 있다.
+과의존을 줄이기 위해서는 ‘사용 규칙 만들기’와 ‘대안 활동(운동, 독서, 취미)’을 함께 제시하는 것이 도움이 된다고 정리되어 있다.
+또한 위험 신호로는 수면 부족, 집중력 저하, 짜증 증가 같은 변화가 나타날 수 있다.
+학교에서는 학급 규칙과 사용 시간 점검, 필요할 때 상담 연결을 함께 운영하는 것을 권장한다.
+`;
+
+const VIEW_TABLE = [
+  ["구분", "평일 평균(시간)", "주말 평균(시간)"],
+  ["중학생", "3.2", "4.6"],
+  ["고등학생", "3.8", "5.1"]
+];
+
+const VIEW_DESC = `
+위 표는 가상의 통계 예시이다. 중학생은 주말 평균 사용 시간이 평일보다 1.4시간 더 길게 나타난다.
+수치는 비교(누가 더 큰가), 변화(얼마나 차이 나는가), 특징(어떤 경향인가)을 뽑아낼 수 있다.
+`;
+
+const LISTEN_SCRIPT = `
+[인터뷰어] 스마트폰 과의존을 줄이기 위해 가장 먼저 할 일은 무엇인가요?
+[전문가] 먼저 비난하지 말고, ‘관찰-느낌-요청’ 방식으로 이야기하는 것이 좋아요. 예를 들어 “요즘 밤에 늦게까지 사용하는 것 같아. 걱정돼. 우리 함께 시간을 정해볼까?”처럼요.
+[인터뷰어] 규칙은 어떻게 정하면 지속되나요?
+[전문가] 학생이 선택권을 일부 가지도록 하면 지속되기 쉽습니다. 예를 들어 “평일은 30분 줄이기, 주말은 20분 줄이기”처럼 스스로 정하게 해보세요.
+`;
+
+// ------- 전략(①~②) 로드 -------
+function loadStrategy(){
+  const fallback = { topic:"(주제 미설정)", question:"(질문 미설정)", kwCore:"", kwScope:"", kwSolution:"" };
+  for(const k of STRATEGY_KEYS){
+    const raw = localStorage.getItem(k);
+    if(!raw) continue;
+    try{
+      const d = JSON.parse(raw);
+      const topic = d.topic || fallback.topic;
+      const question = d.mainQuestion || fallback.question;
+      const kwCore = d.kwCore || "";
+      const kwScope = d.kwScope || "";
+      const kwSolution = d.kwSolution || "";
+      state.strategy = { topic, question, kwCore, kwScope, kwSolution };
+      return;
+    }catch(e){}
+  }
+  state.strategy = fallback;
+}
+
+function updateHeader(){
+  ui.topicPill.textContent = state.strategy.topic || "(주제 미설정)";
+  ui.questionPill.textContent = state.strategy.question || "(질문 미설정)";
+
+  const kw = [state.strategy.kwCore, state.strategy.kwScope, state.strategy.kwSolution].filter(Boolean).join(" / ");
+  ui.kwPill.textContent = kw || "-";
+}
+
+function updateProgress(){
+  ui.cnt.textContent = String(state.cards.length);
+  const pct = Math.min(100, Math.round((state.cards.length/6)*100));
+  ui.progress.style.width = pct + "%";
+}
+
+// ------- 탭 전환 -------
+function showTab(which){
+  ui.tabRead.classList.toggle("active", which==="read");
+  ui.tabView.classList.toggle("active", which==="view");
+  ui.tabListen.classList.toggle("active", which==="listen");
+
+  ui.viewRead.style.display = which==="read" ? "" : "none";
+  ui.viewView.style.display = which==="view" ? "" : "none";
+  ui.viewListen.style.display = which==="listen" ? "" : "none";
+}
+
+// ------- 자료 열기 -------
+function openMaterial(which){
+  if(which==="read"){
+    ui.readBox.style.display = "";
+    ui.readBox.innerHTML = `<div class="mini">읽기 자료 본문</div><div id="readText" style="line-height:1.65;">${toHtml(READ_TEXT)}</div>`;
+    ui.source.value = "읽기 자료 R1";
+    ui.url.value = "https://example.edu/R1";
+  }
+  if(which==="view"){
+    ui.viewBox.style.display = "";
+    ui.viewBox.innerHTML = `<div class="mini">보기 자료(표)</div>${renderTable(VIEW_TABLE)}<div style="margin-top:10px;line-height:1.65;">${toHtml(VIEW_DESC)}</div>`;
+    ui.source.value = "보기 자료 V1";
+    ui.url.value = "https://example.edu/V1";
+  }
+  if(which==="listen"){
+    ui.listenBox.style.display = "";
+    ui.listenBox.innerHTML = `<div class="mini">듣기 자료(대본)</div><div id="listenText" style="line-height:1.65;">${toHtml(LISTEN_SCRIPT)}</div>`;
+    ui.source.value = "듣기 자료 L1";
+    ui.url.value = "https://example.edu/L1";
+  }
+}
+
+// ------- 추출 모드(드래그로 근거문장 채우기) -------
+function setExtractMode(which){
+  state.extractMode = which;
+  // 안내 메시지(간단)
+  if(which==="read") ui.evidence.placeholder = "읽기 자료에서 문장을 드래그하면 자동 입력됩니다.";
+  if(which==="view") ui.evidence.placeholder = "보기 자료(표/설명)에서 문장을 드래그하면 자동 입력됩니다.";
+  if(which==="listen") ui.evidence.placeholder = "듣기 대본에서 문장을 드래그하면 자동 입력됩니다.";
+}
+
+function handleSelection(){
+  const sel = window.getSelection();
+  const text = (sel ? sel.toString() : "").trim();
+  if(!text) return;
+  // 너무 짧은 단어만 선택하면 무시
+  if(text.length < 8) return;
+  ui.evidence.value = text;
+  // 근거문장에 맞춰 정보 한 문장도 자동 힌트(선택)
+  if(!ui.info.value.trim()){
+    ui.info.value = simplifyToInfo(text);
+  }
+}
+
+function simplifyToInfo(text){
+  // 너무 과하게 요약하지 않고, 중학생용 한 문장 힌트 정도만
+  // 줄바꿈/대괄호 제거
+  let t = text.replace(/\s+/g," ").replace(/\[.*?\]/g,"").trim();
+  if(t.length > 80) t = t.slice(0,80) + "…";
+  return t;
+}
+
+// ------- 카드 추가 -------
+function addCard(){
+  const kind = ui.kind.value;
+  const info = ui.info.value.trim();
+  const evidence = ui.evidence.value.trim();
+  const source = ui.source.value;
+  const url = ui.url.value.trim();
+
+  const missing = [];
+  if(!info) missing.push("추출한 정보");
+  if(!evidence) missing.push("근거문장");
+  if(!url) missing.push("출처 링크");
+
+  if(missing.length){
+    alert("아직 부족한 항목: " + missing.join(", "));
+    return;
+  }
+
+  // 중복 방지(정보+출처)
+  const dup = state.cards.some(c => c.info===info && c.source===source);
+  if(dup){
+    alert("비슷한 카드가 이미 있어요. 표현을 조금 바꿔보세요.");
+    return;
+  }
+
+  state.cards.push({kind, info, evidence, source, url, ts: new Date().toISOString()});
+  ui.info.value = "";
+  ui.evidence.value = "";
+  renderCards();
+  save();
+}
+
+function renderCards(){
+  if(!state.cards.length){
+    ui.cards.textContent = "아직 추출 카드가 없습니다.";
+    updateProgress();
+    return;
+  }
+  const lines = [];
+  state.cards.forEach((c, i) => {
+    lines.push(
+`[${i+1}] (${c.kind})
+정보: ${c.info}
+근거문장: ${c.evidence}
+출처: ${c.source} | ${c.url}
+`);
+  });
+  ui.cards.textContent = lines.join("\n");
+  updateProgress();
+}
+
+// ------- 키워드 점검(간단) -------
+function autoCheck(){
+  const kw = [state.strategy.kwCore, state.strategy.kwScope, state.strategy.kwSolution]
+    .join(" ").trim();
+
+  if(!kw){
+    alert("②에서 키워드를 설정한 적이 없어서 점검할 키워드가 없어요. (그래도 진행은 가능합니다.)");
+    return;
+  }
+
+  const kws = kw.split(/\s+/).filter(Boolean).slice(0,10);
+  const report = [];
+
+  state.cards.forEach((c, i) => {
+    const text = (c.info + " " + c.evidence).toLowerCase();
+    const hits = kws.filter(k => text.includes(k.toLowerCase()));
+    report.push(`${i+1}번 카드: 키워드 일치 ${hits.length}개` + (hits.length ? ` (${hits.join(", ")})` : ""));
+  });
+
+  alert(report.join("\n"));
+}
+
+// ------- ③에서 가져오기 -------
+function importFromStep3(){
+  const raw = localStorage.getItem(KEY3);
+  if(!raw){
+    alert("③(탐색 게임) 저장 데이터를 찾지 못했어요. ③을 먼저 실행해 보거나, ④에서 직접 추출해도 됩니다.");
+    return;
+  }
+  try{
+    const d = JSON.parse(raw);
+    // 노트 내용이 있으면 evidence로 가져오게 참고자료로 붙여줌
+    const note = (d && d.notebook) ? d.notebook : "";
+    const extracted = (d && d.extractedFacts) ? d.extractedFacts : [];
+    const pickedIds = (d && d.pickedIds) ? d.pickedIds : [];
+
+    // ③ 노트를 “참고용”으로 evidence에 붙여넣기 (원하면 바꿔도 됨)
+    if(note && !ui.evidence.value.trim()){
+      ui.evidence.value = note.length > 600 ? note.slice(0,600) + "…" : note;
+      ui.source.value = "③에서 가져온 출처";
+      ui.url.value = "localStorage://step3";
+    }
+
+    // ③ 추출팩트 일부를 카드로 자동 변환(최대 2개)
+    let added = 0;
+    for(const f of extracted){
+      if(added >= 2) break;
+      const info = (f.factText || "").trim();
+      if(!info) continue;
+      const kind = (f.kind || "팩트(사실)").includes("통계") ? "근거(연구/데이터)"
+                 : (f.kind || "").includes("사례") ? "사례"
+                 : (f.kind || "").includes("해결") ? "해결 방법"
+                 : "팩트(사실)";
+
+      const evidence = info; // ③은 팩트 자체가 근거 역할(수업용)
+      const source = "③에서 가져온 출처";
+      const url = "localStorage://step3";
+
+      const dup = state.cards.some(c => c.info===info && c.source===source);
+      if(dup) continue;
+
+      state.cards.push({kind, info, evidence, source, url, ts: new Date().toISOString()});
+      added++;
+    }
+
+    renderCards();
+    save();
+    alert("③에서 일부 내용을 가져왔습니다. (카드 최대 2개 자동 추가 + 근거문장 참고 입력)");
+  }catch(e){
+    alert("③ 데이터 읽기에 실패했어요.");
+  }
+}
+
+// ------- CSV 저장 -------
+function exportCSV(){
+  const now = new Date();
+  const pad = (n)=>String(n).padStart(2,"0");
+  const time = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const headers = ["time","topic","question","kind","info","evidence","source","url"];
+  const rows = state.cards.map(c => [
+    time, state.strategy.topic, state.strategy.question, c.kind, c.info, c.evidence, c.source, c.url
+  ]);
+
+  function cell(s){
+    const t = String(s ?? "");
+    if(/[,"\n]/.test(t)) return `"${t.replaceAll('"','""')}"`;
+    return t;
+  }
+
+  const csv = [headers.map(cell).join(",")]
+    .concat(rows.map(r => r.map(cell).join(",")))
+    .join("\n");
+
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `step4_info_use_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ------- 저장/로드 -------
+function save(){
+  localStorage.setItem(KEY4, JSON.stringify({
+    strategy: state.strategy,
+    cards: state.cards
+  }));
+}
+
+function load(){
+  const raw = localStorage.getItem(KEY4);
+  if(!raw) return;
+  try{
+    const d = JSON.parse(raw);
+    if(d.strategy) state.strategy = d.strategy;
+    if(Array.isArray(d.cards)) state.cards = d.cards;
+  }catch(e){}
+}
+
+// ------- 유틸(표/텍스트 렌더) -------
+function toHtml(text){
+  return String(text)
+    .trim()
+    .split("\n")
+    .map(line => `<div>${escapeHtml(line)}</div>`)
+    .join("");
+}
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;");
+}
+function renderTable(arr){
+  let html = `<table style="width:100%;border-collapse:separate;border-spacing:0;border:1px solid #d7dbe6;border-radius:12px;overflow:hidden;">`;
+  arr.forEach((row, ri) => {
+    html += `<tr>`;
+    row.forEach((cell, ci) => {
+      const tag = ri===0 ? "th" : "td";
+      const style = `style="border-bottom:1px solid #e7e9f2;border-right:1px solid #e7e9f2;padding:10px 10px;text-align:${ri===0?'center':'center'};background:${ri===0?'#fafbff':'#fff'};font-size:14px;"`;
+      html += `<${tag} ${style}>${escapeHtml(cell)}</${tag}>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</table>`;
+  return html;
+}
+
+// ------- 버튼/이벤트 -------
+function resetAll(){
+  localStorage.removeItem(KEY4);
+  state.cards = [];
+  ui.info.value = "";
+  ui.evidence.value = "";
+  ui.url.value = "";
+  renderCards();
+}
+
+function goToStep3(){
+  // 수업 환경마다 파일명이 다르니, 여기만 바꿔서 쓰면 됩니다.
+  // 예: location.href = "step3_game.html";
+  alert("③ 파일로 이동하려면 이 버튼의 location.href 값을 step3 파일명으로 바꿔주세요.\n예: location.href = 'step3_game.html';");
+}
+
+function init(){
+  loadStrategy();
+  load(); // ④ 저장 내용 먼저 복원
+  updateHeader();
+  renderCards();
+
+  // 탭
+  ui.tabRead.addEventListener("click", () => showTab("read"));
+  ui.tabView.addEventListener("click", () => showTab("view"));
+  ui.tabListen.addEventListener("click", () => showTab("listen"));
+
+  // 열기/추출 모드 버튼(위에서 data-*)
+  document.querySelectorAll("button[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openMaterial(btn.getAttribute("data-open")));
+  });
+  document.querySelectorAll("button[data-extract-mode]").forEach(btn => {
+    btn.addEventListener("click", () => setExtractMode(btn.getAttribute("data-extract-mode")));
+  });
+
+  // 드래그 선택 감지
+  document.addEventListener("mouseup", () => {
+    if(!state.extractMode) return;
+    handleSelection();
+  });
+
+  // 카드 추가/점검
+  ui.add.addEventListener("click", addCard);
+  ui.autoCheck.addEventListener("click", autoCheck);
+
+  // 단계 연결/불러오기
+  ui.go3.addEventListener("click", goToStep3);
+  ui.import3.addEventListener("click", importFromStep3);
+
+  // 리셋/CSV
+  ui.reset.addEventListener("click", resetAll);
+  ui.export.addEventListener("click", exportCSV);
+}
+
+init();
+</script>
+</body>
+</html>
