@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>정보활용능력 - ① 과제정의(정보과제 파악)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:14px}
+    h1{margin:0 0 6px;font-size:22px}
+    h2{margin:0 0 10px;font-size:18px}
+    p{margin:8px 0;line-height:1.55;color:#333}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:820px){.grid{grid-template-columns:1fr}}
+    label{font-weight:700;display:block;margin:10px 0 6px}
+    input[type="text"], textarea, select{
+      width:100%;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:15px;background:#fff;outline:none
+    }
+    textarea{min-height:92px;resize:vertical}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{
+      display:inline-flex;align-items:center;gap:8px;
+      border:1px solid #d7dbe6;border-radius:999px;padding:8px 10px;background:#fafbff
+    }
+    .chip input{transform:scale(1.05)}
+    .hint{font-size:13px;color:#666}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    button{
+      border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;
+      background:#111;color:#fff;cursor:pointer
+    }
+    button.secondary{background:#e9ecf6;color:#111}
+    button.danger{background:#d94848}
+    .out{
+      white-space:pre-wrap;background:#0b1020;color:#e9f1ff;border-radius:14px;
+      padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px
+    }
+    .mini{font-size:12px;color:#777}
+    .hr{height:1px;background:#eef0f6;margin:14px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>정보활용 교육 - ① 과제정의</h1>
+      <p>목표: <b>해야 할 정보과제(무엇을, 얼마나, 어떤 수준으로)</b>를 분명하게 정리합니다. 입력 내용은 자동 저장됩니다.</p>
+      <p class="hint">※ 양(Quantity): 개수·분량·기간·대상 등 / 질(Quality): 신뢰도·근거·출처 다양성·최신성 등</p>
+    </div>
+
+    <div class="card">
+      <h2>기본 정보</h2>
+      <div class="grid">
+        <div>
+          <label>이름</label>
+          <input id="name" type="text" placeholder="예: 홍길동" />
+        </div>
+        <div>
+          <label>학년</label>
+          <select id="grade">
+            <option value="">선택</option>
+            <option>중1</option>
+            <option>중2</option>
+            <option>중3</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>과제/주제(한 줄)</label>
+          <input id="topic" type="text" placeholder="예: 청소년 스마트폰 과의존을 줄이기 위한 방법 조사" />
+        </div>
+        <div>
+          <label>수행 결과물(형태)</label>
+          <select id="product">
+            <option value="">선택</option>
+            <option>보고서</option>
+            <option>발표자료</option>
+            <option>포스터</option>
+            <option>영상</option>
+            <option>인포그래픽</option>
+            <option>기타</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1) 해야 할 정보과제(무엇을 할지) 문장으로 쓰기</h2>
+      <label>내가 해결하려는 질문(핵심 질문)</label>
+      <textarea id="mainQuestion" placeholder="예: 청소년 스마트폰 과의존을 줄이려면 어떤 방법이 효과적일까?"></textarea>
+
+      <label>범위(대상/장소/기간 등)</label>
+      <textarea id="scope" placeholder="예: 대상은 중학생, 기간은 최근 5년, 우리 학교/지역 사례 포함"></textarea>
+
+      <label>최종적으로 알아내야 할 것(핵심 정보요소 3가지 이상)</label>
+      <textarea id="needToKnow" placeholder="예: ① 과의존의 원인 ② 실제 통계 ③ 해결 방법과 근거 ④ 학교에서 할 수 있는 실천 방안"></textarea>
+      <p class="mini">팁: ‘원인-현황(통계)-해결(근거)’ 구조로 쓰면 좋아요.</p>
+    </div>
+
+    <div class="card">
+      <h2>2) 양(Quantity) 요구조건 정하기</h2>
+      <div class="row" id="qtyChips">
+        <label class="chip"><input type="checkbox" value="출처 3개 이상" />출처 3개 이상</label>
+        <label class="chip"><input type="checkbox" value="출처 5개 이상" />출처 5개 이상</label>
+        <label class="chip"><input type="checkbox" value="통계 자료 1개 이상 포함" />통계 1개 이상</label>
+        <label class="chip"><input type="checkbox" value="사례 2개 이상 포함" />사례 2개 이상</label>
+        <label class="chip"><input type="checkbox" value="찬반/다양한 관점 2가지 이상" />관점 2가지 이상</label>
+        <label class="chip"><input type="checkbox" value="분량 A4 1장 이상" />A4 1장 이상</label>
+        <label class="chip"><input type="checkbox" value="분량 A4 2장 이상" />A4 2장 이상</label>
+      </div>
+      <label>추가로 정하고 싶은 ‘양’ 조건(직접 입력)</label>
+      <input id="qtyCustom" type="text" placeholder="예: 인터뷰 1명, 설문 10명, 그래프 2개 등" />
+    </div>
+
+    <div class="card">
+      <h2>3) 질(Quality) 요구조건 정하기</h2>
+      <div class="row" id="qualChips">
+        <label class="chip"><input type="checkbox" value="신뢰할 수 있는 기관/공식 자료 우선" />공식 자료 우선</label>
+        <label class="chip"><input type="checkbox" value="최신 자료(최근 5년) 중심" />최근 5년 중심</label>
+        <label class="chip"><input type="checkbox" value="근거(데이터/연구/사례)로 설명" />근거로 설명</label>
+        <label class="chip"><input type="checkbox" value="출처를 정확히 기록(제목/기관/날짜/링크)" />출처 정확히</label>
+        <label class="chip"><input type="checkbox" value="광고/의견 글은 구분해서 사용" />광고/의견 구분</label>
+        <label class="chip"><input type="checkbox" value="서로 다른 출처로 교차 확인" />교차 확인</label>
+      </div>
+      <label>추가로 정하고 싶은 ‘질’ 조건(직접 입력)</label>
+      <input id="qualCustom" type="text" placeholder="예: 논문 1개 이상 포함, 정부/연구기관 2곳 이상 등" />
+    </div>
+
+    <div class="card">
+      <h2>4) 과제정의 최종 문장 만들기</h2>
+      <div class="btns">
+        <button id="make">과제정의 문장 생성</button>
+        <button class="secondary" id="copy">복사</button>
+        <button class="secondary" id="download">CSV 저장</button>
+        <button class="danger" id="reset">초기화(이 학생 입력만)</button>
+      </div>
+      <div class="hr"></div>
+      <div id="output" class="out">아직 생성된 내용이 없습니다. 위 내용을 채우고 ‘과제정의 문장 생성’을 눌러보세요.</div>
+    </div>
+
+    <div class="card">
+      <h2>교사용 빠른 확인(요약)</h2>
+      <p id="teacherSummary" class="hint">입력하면 여기에 요약이 표시됩니다.</p>
+    </div>
+  </div>
+
+  <script>
+    // ====== 저장 키(학생별) ======
+    const KEY = "taskDefinition_v1";
+
+    // ====== DOM ======
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      name: $("name"),
+      grade: $("grade"),
+      topic: $("topic"),
+      product: $("product"),
+      mainQuestion: $("mainQuestion"),
+      scope: $("scope"),
+      needToKnow: $("needToKnow"),
+      qtyCustom: $("qtyCustom"),
+      qualCustom: $("qualCustom"),
+      output: $("output"),
+      teacherSummary: $("teacherSummary"),
+      make: $("make"),
+      copy: $("copy"),
+      download: $("download"),
+      reset: $("reset"),
+      qtyChips: $("qtyChips"),
+      qualChips: $("qualChips"),
+    };
+
+    // ====== 유틸 ======
+    function checkedValues(container){
+      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.value.trim())
+        .filter(Boolean);
+    }
+
+    function toCSVRow(values){
+      // 값에 쉼표/줄바꿈/따옴표가 있으면 감싸기
+      return values.map(v => {
+        const s = String(v ?? "");
+        if (/[,"\n]/.test(s)) return `"${s.replaceAll('"','""')}"`;
+        return s;
+      }).join(",");
+    }
+
+    function nowISO(){
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2,"0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // ====== 로드/저장 ======
+    function load(){
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      try{
+        const data = JSON.parse(raw);
+        for(const k of ["name","grade","topic","product","mainQuestion","scope","needToKnow","qtyCustom","qualCustom"]){
+          if(data[k] !== undefined) els[k].value = data[k];
+        }
+        // 체크박스 복원
+        const restoreChecks = (container, arr) => {
+          const set = new Set(arr || []);
+          container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = set.has(cb.value));
+        };
+        restoreChecks(els.qtyChips, data.qtyChecks);
+        restoreChecks(els.qualChips, data.qualChecks);
+
+        if(data.lastOutput){
+          els.output.textContent = data.lastOutput;
+        }
+        updateTeacherSummary();
+      }catch(e){
+        console.warn("load failed", e);
+      }
+    }
+
+    function save(){
+      const data = {
+        name: els.name.value.trim(),
+        grade: els.grade.value,
+        topic: els.topic.value.trim(),
+        product: els.product.value,
+        mainQuestion: els.mainQuestion.value.trim(),
+        scope: els.scope.value.trim(),
+        needToKnow: els.needToKnow.value.trim(),
+        qtyCustom: els.qtyCustom.value.trim(),
+        qualCustom: els.qualCustom.value.trim(),
+        qtyChecks: checkedValues(els.qtyChips),
+        qualChecks: checkedValues(els.qualChips),
+        lastOutput: els.output.textContent.startsWith("아직 생성") ? "" : els.output.textContent
+      };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      updateTeacherSummary();
+    }
+
+    // ====== 과제정의 생성 ======
+    function generate(){
+      const name = els.name.value.trim();
+      const grade = els.grade.value;
+      const topic = els.topic.value.trim();
+      const product = els.product.value || "결과물";
+      const q = els.mainQuestion.value.trim();
+      const scope = els.scope.value.trim();
+      const need = els.needToKnow.value.trim();
+
+      const qty = [...checkedValues(els.qtyChips)];
+      if(els.qtyCustom.value.trim()) qty.push(els.qtyCustom.value.trim());
+
+      const qual = [...checkedValues(els.qualChips)];
+      if(els.qualCustom.value.trim()) qual.push(els.qualCustom.value.trim());
+
+      // 최소 요건 체크(너무 비어있으면 학생이 뭘 해야 할지 모름)
+      const missing = [];
+      if(!topic) missing.push("과제/주제");
+      if(!q) missing.push("핵심 질문");
+      if(!need) missing.push("핵심 정보요소(3가지 이상)");
+      if(missing.length){
+        els.output.textContent =
+          `⚠️ 아직 부족한 항목: ${missing.join(", ")}\n` +
+          `→ 위 항목을 채우고 다시 생성해보세요.`;
+        save();
+        return;
+      }
+
+      const qtyText = qty.length ? `양(Quantity) 조건: ${qty.join(" / ")}` : "양(Quantity) 조건: (미정)";
+      const qualText = qual.length ? `질(Quality) 조건: ${qual.join(" / ")}` : "질(Quality) 조건: (미정)";
+
+      const header = [
+        "【① 과제정의(정보과제 파악) 결과】",
+        name || grade ? `학생: ${[grade, name].filter(Boolean).join(" ")}`
+                      : "학생: (미기입)",
+        `주제: ${topic}`,
+        `결과물: ${product}`,
+        ""
+      ].join("\n");
+
+      const body =
+`핵심 질문: ${q}
+범위: ${scope || "(미정)"}
+핵심 정보요소: ${need}
+
+${qtyText}
+${qualText}
+
+최종 과제정의 문장(한 문단):
+나는 '${topic}'에 대해 '${q}'를 해결하기 위해 필요한 정보를 찾고 정리한다. 범위는 ${scope || "적절한 대상/기간/장소로 정한다"}로 하며, 특히 ${need}을(를) 중심으로 조사한다. 자료는 ${qty.length ? qty.join(", ") : "필요한 만큼"}를 확보하고, ${qual.length ? qual.join(", ") : "신뢰도와 근거를 고려"}하여 정리한 뒤 '${product}' 형태로 결과물을 완성한다.`;
+
+      els.output.textContent = header + body;
+      save();
+    }
+
+    // ====== 교사용 요약 ======
+    function updateTeacherSummary(){
+      const topic = els.topic.value.trim();
+      const q = els.mainQuestion.value.trim();
+      const qty = checkedValues(els.qtyChips);
+      const qual = checkedValues(els.qualChips);
+
+      const line1 = topic ? `주제: ${topic}` : "주제: (미기입)";
+      const line2 = q ? `핵심 질문: ${q}` : "핵심 질문: (미기입)";
+      const line3 = `양 조건 체크: ${qty.length}개 / 질 조건 체크: ${qual.length}개`;
+      els.teacherSummary.textContent = `${line1} | ${line2} | ${line3}`;
+    }
+
+    // ====== CSV 다운로드 ======
+    function downloadCSV(){
+      const row = {
+        time: nowISO(),
+        name: els.name.value.trim(),
+        grade: els.grade.value,
+        topic: els.topic.value.trim(),
+        product: els.product.value,
+        mainQuestion: els.mainQuestion.value.trim(),
+        scope: els.scope.value.trim(),
+        needToKnow: els.needToKnow.value.trim(),
+        qty: [...checkedValues(els.qtyChips), els.qtyCustom.value.trim()].filter(Boolean).join(" / "),
+        qual: [...checkedValues(els.qualChips), els.qualCustom.value.trim()].filter(Boolean).join(" / "),
+        output: els.output.textContent.startsWith("아직 생성") ? "" : els.output.textContent
+      };
+
+      const headers = Object.keys(row);
+      const csv = [
+        toCSVRow(headers),
+        toCSVRow(headers.map(h => row[h]))
+      ].join("\n");
+
+      const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `task_definition_${(row.name || row.grade || "student")}_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ====== 복사 ======
+    async function copyOutput(){
+      const text = els.output.textContent;
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("복사했습니다!");
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        alert("복사했습니다!");
+      }
+    }
+
+    // ====== 초기화 ======
+    function resetAll(){
+      localStorage.removeItem(KEY);
+      // 값 초기화
+      ["name","grade","topic","product","mainQuestion","scope","needToKnow","qtyCustom","qualCustom"].forEach(k => {
+        if(k === "grade" || k === "product") els[k].value = "";
+        else els[k].value = "";
+      });
+      els.qtyChips.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      els.qualChips.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      els.output.textContent = "아직 생성된 내용이 없습니다. 위 내용을 채우고 ‘과제정의 문장 생성’을 눌러보세요.";
+      updateTeacherSummary();
+    }
+
+    // ====== 이벤트 ======
+    const autosaveTargets = [
+      els.name, els.grade, els.topic, els.product,
+      els.mainQuestion, els.scope, els.needToKnow,
+      els.qtyCustom, els.qualCustom
+    ];
+    autosaveTargets.forEach(el => el.addEventListener("input", save));
+    els.qtyChips.addEventListener("change", save);
+    els.qualChips.addEventListener("change", save);
+
+    els.make.addEventListener("click", generate);
+    els.copy.addEventListener("click", copyOutput);
+    els.download.addEventListener("click", downloadCSV);
+    els.reset.addEventListener("click", resetAll);
+
+    // 초기 로드
+    load();
+  </script>
+</body>
+</html>

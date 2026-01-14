@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교도서관과 정보활용교육(김한솔)</title>
+    <!-- Cute Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Pastel Color Palette - Brighter for visibility */
+            --bg-color: #FFF9E6;
+            --primary-color: #FF9AA2;
+            /* Brighter Pink */
+            --secondary-color: #89B4FA;
+            /* Brighter Blue */
+            --accent-color: #B5EAD7;
+            --text-color: #444444;
+            /* Darker for better contrast */
+            --highlight-color: #FF6B6B;
+            /* Strong emphasis color */
+            --highlight-bg: #FFF0F5;
+            --activity-color: #FFD93D;
+            /* Yellow for activities */
+            --activity-border: #FFC300;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#FFB7B2 2px, transparent 2px), radial-gradient(#AECBFA 2px, transparent 2px);
+            background-position: 0 0, 30px 30px;
+            background-size: 60px 60px;
+            font-family: 'Jua', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            padding: 70px 50px;
+            border-radius: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 1000px;
+            /* Highly Increased Width */
+            width: 95%;
+            border: 10px solid white;
+            outline: 6px dashed var(--secondary-color);
+        }
+
+        header h1 {
+            font-family: 'Jua', sans-serif;
+            font-weight: 700;
+            font-size: 5.5rem;
+            /* Significantly Bigger Title */
+            line-height: 1.2;
+            color: #3F3D56;
+            text-shadow: 4px 4px 0px var(--secondary-color);
+            margin-bottom: 60px;
+            word-break: keep-all;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            /* Two columns for wider layout */
+            gap: 25px;
+            text-align: left;
+        }
+
+        /* Make some items span full width if needed, or keep 2 cols */
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        nav a {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            text-decoration: none;
+            background-color: white;
+            border: 3px solid var(--secondary-color);
+            color: var(--text-color);
+            padding: 20px 25px;
+            border-radius: 25px;
+            font-size: 2.0rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 0px #E0E0E0;
+            height: 100%;
+            /* For grid height matching */
+            box-sizing: border-box;
+        }
+
+        nav a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0px #cfcfcf;
+            background-color: #F0F8FF;
+            border-color: #6C9EF0;
+        }
+
+        nav a:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0px #cfcfcf;
+        }
+
+        .step-num {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--secondary-color);
+            color: white;
+            min-width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 20px;
+            font-family: 'Gaegu', cursive;
+            font-weight: bold;
+            font-size: 1.7rem;
+            flex-shrink: 0;
+        }
+
+        .text-content {
+            width: 100%;
+            word-break: keep-all;
+        }
+
+        /* Rules */
+        .rule-item a {
+            background-color: #E8F8F5;
+            border-color: #48C9B0;
+            color: #117864;
+        }
+
+        .rule-item .step-num {
+            background-color: #48C9B0;
+        }
+
+        /* Activities / Games */
+        .activity-item a {
+            background-color: #FFFBE6;
+            border-color: var(--activity-border);
+            color: #D35400;
+        }
+
+        .activity-item .step-num {
+            background-color: var(--activity-border);
+        }
+
+        /* Emphasis Items */
+        .emphasis-item a {
+            background-color: var(--highlight-bg);
+            border: 4px solid var(--highlight-color);
+            color: #D65A63;
+            font-weight: bold;
+            animation: pulse-border 2s infinite;
+        }
+
+        .emphasis-item .step-num {
+            background-color: var(--highlight-color);
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        /* Section dividers or spacing if needed */
+        .section-title {
+            grid-column: 1 / -1;
+            font-size: 2.5rem;
+            color: #888;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-family: 'Gaegu', cursive;
+        }
+
+        footer {
+            margin-top: 60px;
+            font-size: 1.3rem;
+            color: #999;
+            font-family: 'Gaegu', cursive;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>학교도서관과 정보활용교육<span style="font-size: 0.5em; vertical-align: middle;">(김한솔)</span></h1>
+        </header>
+
+        <nav>
+            <ul>
+                <!-- Rules & Basic Info -->
+                <li class="rule-item full-width">
+                    <a href="library_rules.html">
+                        <span class="step-num">★</span>
+                        <span class="text-content">도서관 이용규칙</span>
+                    </a>
+                </li>
+
+                <li class="rule-item full-width">
+                    <a href="rull.htm">
+                        <span class="step-num">👑</span>
+                        <span class="text-content">도서관 매너 왕 (퀴즈)</span>
+                    </a>
+                </li>
+
+                <!-- Curriculum 1-8 -->
+                <div class="section-title">✨ 정보활용교육</div>
+
+                <li><a href="1. 과제 정의.htm"><span class="step-num">1</span><span class="text-content">과제 정의</span></a>
+                </li>
+                <li><a href="2. 정보탐색전략수립.htm"><span class="step-num">2</span><span
+                            class="text-content">정보탐색전략수립</span></a></li>
+
+                <li><a href="3.정보소재 확인(탐색) 및 접근.htm"><span class="step-num">3</span><span class="text-content">정보소재 확인 및
+                            접근</span></a></li>
+                <li><a href="4. 정보 이용.htm"><span class="step-num">4</span><span class="text-content">정보 이용</span></a>
+                </li>
+
+                <li><a href="5. 정보종합.htm"><span class="step-num">5</span><span class="text-content">정보종합</span></a></li>
+                <li><a href="6. 정보평가.htm"><span class="step-num">6</span><span class="text-content">정보평가</span></a></li>
+
+                <li class="emphasis-item"><a href="7. 정보활용능력 자기평가수정.htm"><span class="step-num">7</span><span
+                            class="text-content">정보활용능력 자기 평가</span></a></li>
+                <li class="emphasis-item"><a href="8. 정보활용능력 수준분석.htm"><span class="step-num">8</span><span
+                            class="text-content">정보활용능력 수준 분석</span></a></li>
+
+                <!-- Extra Activities -->
+                <div class="section-title">🎨 즐거운 도서관 활동</div>
+
+                <li class="activity-item"><a href="interesting.htm"><span class="step-num">📚</span><span
+                            class="text-content">나의 독서 취향 찾기</span></a></li>
+                <li class="activity-item"><a href="nobell.htm"><span class="step-num">🏆</span><span
+                            class="text-content">노벨 문학상 탐험</span></a></li>
+
+                <li class="activity-item full-width"><a href="rainshower.htm"><span class="step-num">☔</span><span
+                            class="text-content">인터랙티브 소설: 소나기</span></a></li>
+
+            </ul>
+        </nav>
+
+        <footer>
+            즐거운 정보 탐험을 시작해봐요! 🎈
+        </footer>
+    </div>
+
+</body>
+
+</html>

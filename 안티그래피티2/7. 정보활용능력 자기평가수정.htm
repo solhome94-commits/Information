@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중학생 정보활용능력 설문(6단계·30문항)</title>
+<style>
+  :root { --max: 1060px; }
+  body { margin:0; background:#f5f6f8; color:#111; font-family: system-ui, -apple-system, "Noto Sans KR", Segoe UI, Roboto, sans-serif; }
+  header { background:#111827; color:#fff; padding:16px; }
+  header .wrap, main .wrap, footer .wrap { max-width: var(--max); margin: 0 auto; }
+  h1 { margin:0; font-size:20px; }
+  .sub { margin-top:6px; font-size:13px; opacity:.9; line-height:1.4; }
+  main { padding: 16px; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  h2 { margin:0 0 10px 0; font-size:16px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .field { flex: 1 1 240px; display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  label { font-size:13px; color:#374151; }
+  select, input { padding:10px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; }
+
+  /* 6개 영역을 카드로 분리 */
+  .section-card{
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 14px 14px 6px 14px;
+    margin: 18px 0;
+    background: #f8fafc;
+  }
+  /* 영역 제목 크게/강조 */
+  .section-title{
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 12px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border-left: 10px solid #2563eb;
+    color: #0f172a;
+  }
+  .section-desc{
+    margin: -6px 0 10px 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  .question { border-top:1px solid #eef2f7; padding:12px 0; }
+  .question:first-child { border-top:none; }
+  .qtext { font-size:15px; font-weight:600; line-height:1.35; margin-bottom:8px; }
+  .likert { display:flex; gap:10px; flex-wrap:wrap; }
+  .likert label { display:flex; align-items:center; gap:6px; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; cursor:pointer; user-select:none; background:#fff; }
+  .likert input { margin:0; }
+
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  button { border:none; border-radius:10px; padding:10px 12px; font-size:14px; cursor:pointer; }
+  .primary { background:#2563eb; color:#fff; }
+  .secondary { background:#e5e7eb; color:#111827; }
+  .danger { background:#ef4444; color:#fff; }
+  .hint { font-size:12px; color:#6b7280; line-height:1.4; margin-top:6px; }
+  .error { color:#b91c1c; font-size:13px; margin-top:8px; display:none; }
+  .result { white-space:pre-wrap; background:#0b1020; color:#e5e7eb; border-radius:10px; padding:12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; overflow:auto; }
+  footer { padding: 16px; color:#6b7280; font-size:12px; }
+</style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <h1>중학생 정보활용능력 설문(6단계·30문항)</h1>
+    <div class="sub">
+      1 전혀 그렇지 않다 · 2 그렇지 않다 · 3 보통이다 · 4 그렇다 · 5 매우 그렇다<br>
+      ※ 누적 통계(표준편차/변별력/신뢰도/비교표)는 <b>여러 명 응답을 로컬 저장</b>한 뒤 계산됩니다.
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- 기본 정보 -->
+    <div class="card">
+      <h2>기본 정보</h2>
+      <div class="row">
+        <div class="field">
+          <label for="region">지역</label>
+          <select id="region" required>
+            <option value="">선택</option>
+            <option>서울</option><option>부산</option><option>대구</option><option>인천</option>
+            <option>광주</option><option>대전</option><option>울산</option><option>세종</option>
+            <option>경기</option><option>강원</option><option>충북</option><option>충남</option>
+            <option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option>
+            <option value="etc">기타(직접입력)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regionEtc">지역 기타(선택)</label>
+          <input id="regionEtc" placeholder="예: ○○시, 해외" disabled>
+        </div>
+        <div class="field">
+          <label for="school">학교(선택)</label>
+          <input id="school" placeholder="○○중학교">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="grade">학년</label>
+          <select id="grade" required>
+            <option value="">선택</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gender">성별</label>
+          <select id="gender" required>
+            <option value="">선택</option>
+            <option value="남">남</option>
+            <option value="여">여</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ilClassExp">정보활용수업 관련 교육경험</label>
+          <select id="ilClassExp" required>
+            <option value="">선택</option>
+            <option value="있음">있음(수업, 동아리 등)</option>
+            <option value="없음">없음</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hint">※ 이름/학번 등 개인식별 정보는 수집하지 않는 운영을 권장합니다.</div>
+    </div>
+
+    <!-- 설문 문항 -->
+    <div class="card">
+      <h2>설문 문항</h2>
+      <div id="survey"></div>
+      <div id="err" class="error"></div>
+    </div>
+
+    <!-- 제출/통계 -->
+    <div class="card">
+      <h2>제출 및 통계</h2>
+      <div class="hint">
+        - <b>제출</b>: 현재(1명) 영역별/전체 평균<br>
+        - <b>로컬 저장(누적)</b>: 브라우저에 응답 누적 저장<br>
+        - <b>누적 통계</b>: 문항·영역 변별력 / 표준편차 / 신뢰도(α) / 비교표(교육경험·학년·성별·지역)
+      </div>
+      <div class="actions" style="margin-top:10px;">
+        <button class="primary" id="submitBtn">제출(현재 응답 점수)</button>
+        <button class="secondary" id="saveLocalBtn">로컬 저장(누적)</button>
+        <button class="secondary" id="statsBtn">누적 통계(변별력·신뢰도·비교표)</button>
+        <button class="secondary" id="downloadCsvBtn">누적 CSV 다운로드</button>
+        <button class="danger" id="clearLocalBtn">누적 데이터 삭제</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div id="result" class="result">결과가 여기에 표시됩니다.</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">© 로컬 실행 설문(HTML+JS)</div>
+</footer>
+
+<script>
+/* =========================
+   6단계 × 5문항 = 30문항
+   ========================= */
+const SECTIONS = [
+  { key:"task", name:"① 과제정의",
+    items:[
+      "과제를 받으면 어떤 내용을 조사해야 하는지 분명히 이해한다.",
+      "과제를 해결하기 위해 필요한 정보의 양을 미리 생각한다.",
+      "과제에서 중요하게 다뤄야 할 핵심 내용을 구분할 수 있다.",
+      "과제에서 요구하는 결과물의 형태를 정확히 알고 있다.",
+      "과제를 시작하기 전에 무엇을 해야 할지 전체 흐름을 정리한다."
+    ]
+  },
+  { key:"strategy", name:"② 정보탐색전략 수립",
+    items:[
+      "과제를 해결하는 데 필요한 자료가 어떤 것인지 미리 생각한다.",
+      "정보를 찾기 위해 어떤 검색어를 사용할지 계획한다.",
+      "책, 인터넷, 영상 중 어떤 자료가 적합한지 판단한다.",
+      "정보를 어디에서 찾으면 좋을지 미리 정한다.",
+      "탐색 방법이 잘 되지 않으면 다른 방법을 떠올린다."
+    ]
+  },
+  { key:"access", name:"③ 정보소재 확인(탐색) 및 접근",
+    items:[
+      "검색 도구를 사용해 필요한 정보를 직접 찾아본다.",
+      "검색 결과 중 과제와 관련 있는 자료를 골라낸다.",
+      "자료의 제목이나 목차를 보고 필요한 정보가 있는지 판단한다.",
+      "여러 검색 결과 중 적절한 자료를 선택한다.",
+      "정보가 있는 위치를 찾아 필요한 부분을 확인한다."
+    ]
+  },
+  { key:"use", name:"④ 정보 이용",
+    items:[
+      "자료를 읽거나 보며 중요한 내용을 메모한다.",
+      "필요한 정보와 필요하지 않은 정보를 구분한다.",
+      "자료를 이해한 뒤 과제에 쓸 부분을 골라낸다.",
+      "여러 자료에서 공통되는 내용을 찾아낸다.",
+      "자료 내용을 내 말로 설명할 수 있다."
+    ]
+  },
+  { key:"synth", name:"⑤ 정보 종합",
+    items:[
+      "모은 정보를 정리해 글이나 발표 자료로 만든다.",
+      "여러 자료의 내용을 하나로 묶어 정리한다.",
+      "과제 목적에 맞게 정보를 재구성한다.",
+      "정보를 활용해 과제 결과물을 완성한다.",
+      "정리한 정보가 주제에 잘 맞는지 확인한다."
+    ]
+  },
+  { key:"eval", name:"⑥ 정보 평가",
+    items:[
+      "결과물이 과제 목적에 맞는지 스스로 평가한다.",
+      "과제를 진행한 방법이 효율적이었는지 돌아본다.",
+      "사용한 정보가 적절했는지 점검한다.",
+      "친구나 교사의 평가를 참고해 수정할 수 있다.",
+      "다음 과제를 위해 개선할 점을 생각한다."
+    ]
+  }
+];
+const SCALE = [1,2,3,4,5];
+
+const DESC = {
+  task: "과제를 시작하기 전에 무엇을 해야 하는지 파악하는 단계",
+  strategy: "필요한 자료와 탐색 방법을 계획하는 단계",
+  access: "정보원을 실제로 찾아 접근하는 단계",
+  use: "자료를 읽고 보고 들으며 필요한 정보를 뽑는 단계",
+  synth: "모은 정보를 정리해 결과물을 만드는 단계",
+  eval: "과정과 결과를 점검하고 개선점을 찾는 단계"
+};
+
+/* =========================
+   UI 렌더링
+   ========================= */
+const surveyEl = document.getElementById("survey");
+const errEl = document.getElementById("err");
+const resultEl = document.getElementById("result");
+
+let qNum = 1;
+function renderSurvey(){
+  surveyEl.innerHTML = "";
+  qNum = 1;
+
+  SECTIONS.forEach(sec => {
+    const block = document.createElement("div");
+    block.className = "section-card";
+    block.innerHTML = `
+      <div class="section-title">${sec.name}</div>
+      <div class="section-desc">${DESC[sec.key] || ""}</div>
+    `;
+
+    sec.items.forEach((text, i) => {
+      const id = `q_${sec.key}_${i+1}`;
+      const q = document.createElement("div");
+      q.className = "question";
+      q.innerHTML = `
+        <div class="qtext"><b>${qNum}.</b> ${text}</div>
+        <div class="likert">
+          ${SCALE.map(v => `<label><input type="radio" name="${id}" value="${v}"><span>${v}</span></label>`).join("")}
+        </div>
+      `;
+      block.appendChild(q);
+      qNum++;
+    });
+
+    surveyEl.appendChild(block);
+  });
+}
+renderSurvey();
+
+/* =========================
+   지역 기타 입력
+   ========================= */
+const regionSel = document.getElementById("region");
+const regionEtc = document.getElementById("regionEtc");
+regionSel.addEventListener("change", () => {
+  const isEtc = regionSel.value === "etc";
+  regionEtc.disabled = !isEtc;
+  if (!isEtc) regionEtc.value = "";
+});
+function getRegionValue(){
+  const v = regionSel.value;
+  if (v === "etc") {
+    const t = regionEtc.value.trim();
+    return t ? `기타:${t}` : "기타";
+  }
+  return v;
+}
+
+/* =========================
+   데이터 구조/검증
+   ========================= */
+function allItemIds(){
+  const ids = [];
+  SECTIONS.forEach(sec => sec.items.forEach((_, i) => ids.push(`q_${sec.key}_${i+1}`)));
+  return ids;
+}
+function sectionItemIds(secKey){
+  return Array.from({length: 5}, (_,i)=>`q_${secKey}_${i+1}`);
+}
+function meta(){
+  return {
+    region: getRegionValue(),
+    school: document.getElementById("school").value.trim(),
+    grade: document.getElementById("grade").value,
+    gender: document.getElementById("gender").value,
+    ilClassExp: document.getElementById("ilClassExp").value,
+    timestamp: new Date().toISOString()
+  };
+}
+function readAnswers(){
+  const answers = {};
+  const missing = [];
+  SECTIONS.forEach(sec => {
+    sec.items.forEach((_, i) => {
+      const id = `q_${sec.key}_${i+1}`;
+      const picked = document.querySelector(`input[name="${id}"]:checked`);
+      if (!picked) missing.push(id);
+      answers[id] = picked ? Number(picked.value) : null;
+    });
+  });
+  return { answers, missing };
+}
+function showError(msg){ errEl.style.display = "block"; errEl.textContent = msg; }
+function clearError(){ errEl.style.display = "none"; errEl.textContent = ""; }
+
+function computeScores(answers){
+  const section = {};
+  let total = 0, n = 0;
+  SECTIONS.forEach(sec => {
+    let sum = 0;
+    sec.items.forEach((_, i) => sum += answers[`q_${sec.key}_${i+1}`]);
+    section[sec.key] = { name: sec.name, sum, n: sec.items.length, mean: sum/sec.items.length };
+    total += sum; n += sec.items.length;
+  });
+  return { section, overall: { sum: total, n, mean: total/n } };
+}
+
+function buildResponse(){
+  const m = meta();
+  const {answers, missing} = readAnswers();
+  const req = [];
+  if (!m.region) req.push("지역");
+  if (!m.grade) req.push("학년");
+  if (!m.gender) req.push("성별");
+  if (!m.ilClassExp) req.push("교육경험");
+  if (req.length) { showError(`기본 정보(${req.join(", ")})를 선택해 주세요.`); return null; }
+  if (missing.length) { showError(`미응답 문항이 있습니다. (미응답 ${missing.length}개)`); return null; }
+  clearError();
+  const scores = computeScores(answers);
+  return { meta: m, answers, scores };
+}
+
+function formatCurrent(resp){
+  const lines = [];
+  lines.push("=== 현재 응답(1명) ===");
+  lines.push(`지역: ${resp.meta.region} / 학년: ${resp.meta.grade} / 성별: ${resp.meta.gender} / 교육경험: ${resp.meta.ilClassExp}`);
+  lines.push("");
+  SECTIONS.forEach(sec => lines.push(`${resp.scores.section[sec.key].name} 평균: ${resp.scores.section[sec.key].mean.toFixed(2)}`));
+  lines.push("");
+  lines.push(`전체 평균: ${resp.scores.overall.mean.toFixed(2)} (총 ${resp.scores.overall.n}문항)`);
+  return lines.join("\n");
+}
+
+/* =========================
+   누적 저장/CSV
+   ========================= */
+const LOCAL_KEY = "il_process_6steps_final";
+function loadLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; } }
+function saveLocal(list){ localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); }
+function download(filename, text, mime){
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function responseToCsvRow(resp){
+  const metaCols = [resp.meta.timestamp, resp.meta.region||"", resp.meta.school||"", resp.meta.grade, resp.meta.gender, resp.meta.ilClassExp];
+  const ids = allItemIds();
+  const ansCols = ids.map(id => resp.answers[id]);
+  const secMeans = SECTIONS.map(sec => resp.scores.section[sec.key].mean.toFixed(4));
+  const overall = resp.scores.overall.mean.toFixed(4);
+  const all = [...metaCols, ...ansCols, ...secMeans, overall];
+  return all.map(v => {
+    const s = String(v ?? "");
+    return (s.includes(",") || s.includes('"') || s.includes("\n")) ? `"${s.replaceAll('"','""')}"` : s;
+  }).join(",");
+}
+function buildCsv(list){
+  const headerMeta = ["timestamp","region","school","grade","gender","ilClassExp"];
+  const headerItems = allItemIds();
+  const headerSec = SECTIONS.map(sec => `${sec.key}_mean`);
+  const header = [...headerMeta, ...headerItems, ...headerSec, "overall_mean"].join(",");
+  return [header, ...list.map(responseToCsvRow)].join("\n");
+}
+
+/* =========================
+   통계 함수
+   ========================= */
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function varianceSample(arr){
+  const n = arr.length; if (n < 2) return null;
+  const m = mean(arr);
+  return arr.reduce((s,x)=>s + (x-m)*(x-m),0)/(n-1);
+}
+function sampleSD(arr){
+  const v = varianceSample(arr);
+  return (v === null) ? null : Math.sqrt(v);
+}
+function pearson(x, y){
+  const n = x.length; if (n < 3) return null;
+  const mx = mean(x), my = mean(y);
+  let num=0, dx=0, dy=0;
+  for (let i=0;i<n;i++){
+    const a = x[i]-mx, b = y[i]-my;
+    num += a*b; dx += a*a; dy += b*b;
+  }
+  const den = Math.sqrt(dx*dy);
+  if (!den) return null;
+  return num/den;
+}
+function cronbachAlpha(matrix){
+  const N = matrix.length;
+  if (N < 2) return null;
+  const K = matrix[0].length;
+  if (K < 2) return null;
+
+  let sumVar = 0;
+  for (let j=0;j<K;j++){
+    const col = matrix.map(r => r[j]);
+    const v = varianceSample(col);
+    if (v === null) return null;
+    sumVar += v;
+  }
+  const totals = matrix.map(r => r.reduce((a,b)=>a+b,0));
+  const vTotal = varianceSample(totals);
+  if (!vTotal || vTotal === 0) return null;
+
+  return (K/(K-1)) * (1 - (sumVar / vTotal));
+}
+
+/* =========================
+   그룹 비교표(교육경험/학년/성별/지역)
+   ========================= */
+function computeGroupTable(list, field){
+  const groups = new Map();
+  for (const r of list){
+    const g = (r.meta[field] || "").trim() || "미상";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(r);
+  }
+
+  const rows = [];
+  for (const [g, arr] of groups.entries()){
+    const overallMeans = arr.map(x => x.scores.overall.mean);
+    const row = { group: g, n: arr.length, overallMean: mean(overallMeans), sectionMeans: {} };
+    SECTIONS.forEach(sec => row.sectionMeans[sec.key] = mean(arr.map(x => x.scores.section[sec.key].mean)));
+    rows.push(row);
+  }
+
+  rows.sort((a,b) => {
+    if (field === "grade") return Number(a.group) - Number(b.group);
+    if (field === "ilClassExp") return (a.group === "있음" ? -1 : 1) - (b.group === "있음" ? -1 : 1);
+    return b.n - a.n;
+  });
+
+  return rows;
+}
+
+function formatTable(rows, title){
+  const headers = ["구분","n","전체M"];
+  SECTIONS.forEach(sec => headers.push(sec.key + "M"));
+
+  const data = rows.map(r => {
+    const line = [r.group, String(r.n), r.overallMean.toFixed(3)];
+    SECTIONS.forEach(sec => line.push(r.sectionMeans[sec.key].toFixed(3)));
+    return line;
+  });
+
+  const all = [headers, ...data];
+  const widths = headers.map((_,i)=> Math.max(...all.map(row => String(row[i]).length)) );
+  const fmtRow = (row) => row.map((cell,i)=> String(cell).padEnd(widths[i])).join("  ");
+
+  const lines = [];
+  lines.push(title);
+  lines.push(fmtRow(headers));
+  lines.push(widths.map(w => "-".repeat(w)).join("  "));
+  data.forEach(r => lines.push(fmtRow(r)));
+  lines.push("");
+  lines.push("※ 전체M/영역M은 1~5 평균(높을수록 정보활용능력 자기평가가 높음)");
+  return lines.join("\n");
+}
+
+/* =========================
+   누적 통계
+   ========================= */
+function computeAccumStats(list){
+  const ids = allItemIds();
+  const N = list.length;
+
+  // 총점
+  const totalScores = list.map(r => ids.reduce((s,id)=>s + Number(r.answers[id]),0));
+
+  // 문항 통계
+  const itemStats = ids.map(id => {
+    const x = list.map(r => Number(r.answers[id]));
+    const m = mean(x);
+    const sd = sampleSD(x);
+    const totalMinus = totalScores.map((t,i)=> t - x[i]);
+    const r_it = pearson(x, totalMinus);
+    return { id, mean:m, sd, discrim:r_it };
+  });
+
+  // 영역 통계
+  const sectionStats = {};
+  SECTIONS.forEach(sec => {
+    const secIds = sectionItemIds(sec.key);
+    const secScores = list.map(r => secIds.reduce((s,id)=>s + Number(r.answers[id]),0));
+    const secMeans = secScores.map(s => s/secIds.length);
+    const secMean = mean(secMeans);
+    const secSD = sampleSD(secMeans);
+
+    const totalMinusSec = totalScores.map((t,i)=> t - secScores[i]);
+    const r_st = pearson(secScores, totalMinusSec);
+
+    sectionStats[sec.key] = { name: sec.name, mean: secMean, sd: secSD, discrim: r_st };
+  });
+
+  // 전체 평균/SD
+  const overallMeans = list.map(r => r.scores.overall.mean);
+  const overallStats = { mean: mean(overallMeans), sd: sampleSD(overallMeans) };
+
+  // 신뢰도 alpha
+  const overallMatrix = list.map(r => ids.map(id => Number(r.answers[id])));
+  const alphaOverall = cronbachAlpha(overallMatrix);
+  const alphaBySection = {};
+  SECTIONS.forEach(sec => {
+    const secIds = sectionItemIds(sec.key);
+    const mat = list.map(r => secIds.map(id => Number(r.answers[id])));
+    alphaBySection[sec.key] = cronbachAlpha(mat);
+  });
+
+  // 비교표: 교육경험 + 학년 + 성별 + 지역
+  const groupTables = {
+    ilClassExp: computeGroupTable(list, "ilClassExp"),
+    grade: computeGroupTable(list, "grade"),
+    gender: computeGroupTable(list, "gender"),
+    region: computeGroupTable(list, "region"),
+  };
+
+  return { N, overallStats, itemStats, sectionStats, alphaOverall, alphaBySection, groupTables };
+}
+
+function formatAccum(stats){
+  const lines = [];
+  lines.push(`=== 누적 통계(응답 ${stats.N}건) ===`);
+  lines.push("");
+
+  const aO = (stats.alphaOverall === null) ? "NA" : stats.alphaOverall.toFixed(3);
+  lines.push("[신뢰도 Cronbach’s α]");
+  lines.push(`- 전체(30문항) α = ${aO}`);
+  SECTIONS.forEach(sec => {
+    const a = stats.alphaBySection[sec.key];
+    lines.push(`- ${sec.name} (5문항) α = ${a === null ? "NA" : a.toFixed(3)}`);
+  });
+  lines.push("");
+
+  lines.push("[영역별 기술통계 및 변별력]");
+  lines.push("영역\tM\tSD\tr(수정 영역-총점)");
+  SECTIONS.forEach(sec => {
+    const s = stats.sectionStats[sec.key];
+    const sd = s.sd === null ? "NA" : s.sd.toFixed(3);
+    const r  = s.discrim === null ? "NA" : s.discrim.toFixed(3);
+    lines.push(`${sec.key}\t${s.mean.toFixed(3)}\t${sd}\t${r}`);
+  });
+  const oSD = stats.overallStats.sd === null ? "NA" : stats.overallStats.sd.toFixed(3);
+  lines.push(`전체\t${stats.overallStats.mean.toFixed(3)}\t${oSD}\t-`);
+  lines.push("");
+
+  lines.push("[문항별 평균·표준편차·변별력]");
+  lines.push("ID\tM\tSD\tr(수정 문항-총점)");
+  stats.itemStats.forEach(s => {
+    const sd = s.sd === null ? "NA" : s.sd.toFixed(3);
+    const r  = s.discrim === null ? "NA" : s.discrim.toFixed(3);
+    lines.push(`${s.id}\t${s.mean.toFixed(3)}\t${sd}\t${r}`);
+  });
+  lines.push("");
+
+  lines.push("[교육경험(있음/없음) 평균 비교표]");
+  lines.push(formatTable(stats.groupTables.ilClassExp, "IL CLASS EXPERIENCE TABLE"));
+  lines.push("");
+  lines.push("[학년별 평균 비교표]");
+  lines.push(formatTable(stats.groupTables.grade, "GRADE TABLE"));
+  lines.push("");
+  lines.push("[성별 평균 비교표]");
+  lines.push(formatTable(stats.groupTables.gender, "GENDER TABLE"));
+  lines.push("");
+  lines.push("[지역별 평균 비교표]");
+  lines.push(formatTable(stats.groupTables.region, "REGION TABLE"));
+
+  return lines.join("\n");
+}
+
+/* =========================
+   버튼 이벤트
+   ========================= */
+let LAST = null;
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const resp = buildResponse();
+  if (!resp) return;
+  LAST = resp;
+  resultEl.textContent = formatCurrent(resp);
+});
+
+document.getElementById("saveLocalBtn").addEventListener("click", () => {
+  const resp = LAST || buildResponse();
+  if (!resp) return;
+  const list = loadLocal();
+  list.push(resp);
+  saveLocal(list);
+  resultEl.textContent = formatCurrent(resp) + `\n\n(로컬 누적 저장 완료: 현재 ${list.length}건)`;
+  LAST = resp;
+});
+
+document.getElementById("statsBtn").addEventListener("click", () => {
+  const list = loadLocal();
+  if (list.length < 5) {
+    showError("누적 통계(α/변별력/비교표)는 최소 5건 이상을 권장합니다. 먼저 ‘로컬 저장(누적)’으로 응답을 모아 주세요.");
+    return;
+  }
+  clearError();
+  const stats = computeAccumStats(list);
+  resultEl.textContent = formatAccum(stats);
+});
+
+document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+  const list = loadLocal();
+  if (!list.length) { showError("누적 저장된 응답이 없습니다."); return; }
+  clearError();
+  const csv = buildCsv(list);
+  download("info_use_survey_responses.csv", csv, "text/csv;charset=utf-8");
+});
+
+document.getElementById("clearLocalBtn").addEventListener("click", () => {
+  if (!confirm("누적 저장된 응답을 모두 삭제할까요?")) return;
+  localStorage.removeItem(LOCAL_KEY);
+  resultEl.textContent = "누적 데이터가 삭제되었습니다.";
+  clearError();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>정보탐색 게임 - ③ 정보소재 확인(탐색) 및 접근</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:1100px;margin:0 auto;padding:22px}
+    .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.06);margin-bottom:12px}
+    h1{margin:0 0 6px;font-size:22px}
+    h2{margin:0 0 10px;font-size:18px}
+    p{margin:8px 0;line-height:1.55;color:#333}
+    .hint{font-size:13px;color:#666}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input[type="text"], select{
+      width:100%;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:15px;background:#fff;outline:none
+    }
+    button{
+      border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:900;
+      background:#111;color:#fff;cursor:pointer
+    }
+    button.secondary{background:#e9ecf6;color:#111}
+    button.danger{background:#d94848}
+    .pill{display:inline-flex;gap:8px;align-items:center;background:#f1f4ff;border:1px solid #d7dbe6;border-radius:999px;padding:6px 10px;font-size:13px}
+    .bar{height:10px;background:#eef0f6;border-radius:999px;overflow:hidden}
+    .bar > div{height:100%;width:0%;background:#111}
+    .list{display:grid;grid-template-columns:1fr;gap:10px}
+    .source{
+      border:1px solid #e7e9f2;border-radius:14px;padding:12px;background:#fff
+    }
+    .source .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+    .tag{font-size:12px;border:1px solid #d7dbe6;border-radius:999px;padding:4px 8px;background:#fafbff}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .title{font-weight:950;font-size:15px;margin:0}
+    .snippet{margin:8px 0 0;color:#444;font-size:13.5px;line-height:1.55}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .panel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:980px){.panel{grid-template-columns:1fr}}
+    .facts{display:grid;grid-template-columns:1fr;gap:10px}
+    .fact{
+      border:1px solid #e7e9f2;border-radius:14px;padding:10px;background:#fcfcff
+    }
+    .fact b{font-size:13.5px}
+    .fact small{display:block;color:#666;margin-top:4px}
+    textarea{
+      width:100%;min-height:120px;resize:vertical;box-sizing:border-box;border:1px solid #d7dbe6;border-radius:12px;
+      padding:10px 12px;font-size:14px;background:#fff;outline:none
+    }
+    .out{
+      white-space:pre-wrap;background:#0b1020;color:#e9f1ff;border-radius:14px;
+      padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px
+    }
+    .mini{font-size:12px;color:#777}
+    .hr{height:1px;background:#eef0f6;margin:14px 0}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid #d7dbe6;border-bottom-width:2px;border-radius:8px;padding:2px 6px;background:#fff;font-size:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>정보탐색 게임: ③ 정보소재 확인(탐색) 및 접근</h1>
+    <p class="hint">
+      목표: ②에서 세운 탐색전략을 바탕으로 <b>정보원을 실제로 탐색</b>하고, <b>자료 안에서 필요한 정보(팩트)를 찾아 추출</b>하며, <b>출처를 기록</b>합니다.
+      (오프라인 수업용으로 ‘시뮬레이션 정보원 DB’를 사용합니다.)
+    </p>
+    <div class="row">
+      <span class="pill">레벨 <b id="lvl">1</b></span>
+      <span class="pill">점수 <b id="score">0</b></span>
+      <span class="pill">콤보 <b id="combo">0</b></span>
+      <span class="pill">남은 시간 <b id="time">05:00</b></span>
+      <span class="pill">선정한 자료 <b id="pickedCount">0</b>/3</span>
+      <span class="pill">추출한 팩트 <b id="factCount">0</b>/5</span>
+      <button class="secondary" id="start">게임 시작</button>
+      <button class="secondary" id="reset">리셋</button>
+      <button class="secondary" id="export">CSV 저장</button>
+    </div>
+    <div class="hr"></div>
+    <div class="row">
+      <span class="pill">전략 힌트: <span id="strategyHint">②에서 저장된 전략이 있으면 자동으로 불러옵니다. 없으면 기본 힌트가 나옵니다.</span></span>
+    </div>
+    <div class="bar" style="margin-top:10px;"><div id="progress"></div></div>
+    <p class="mini" id="missionText" style="margin-top:10px;">
+      미션: <b>좋은 자료 3개</b>를 선정하세요(출처/날짜/근거/교차확인). 그 다음 자료 안에서 <b>팩트 5개</b>를 찾아 노트에 추출하면 레벨업!
+    </p>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: Search + Results -->
+    <div class="card">
+      <h2>탐색(검색) 콘솔</h2>
+      <div class="row">
+        <div style="flex:2 1 320px;">
+          <label class="mini">검색어</label>
+          <input id="q" type="text" placeholder='예: "청소년 스마트폰 과의존" 예방 통계' />
+        </div>
+        <div style="flex:1 1 160px;">
+          <label class="mini">정보원 종류</label>
+          <select id="type">
+            <option value="">전체</option>
+            <option value="공공기관">공공기관</option>
+            <option value="도서">도서</option>
+            <option value="뉴스">뉴스</option>
+            <option value="통계">통계</option>
+            <option value="연구">연구</option>
+            <option value="전문가">전문가</option>
+            <option value="직접조사">직접조사</option>
+            <option value="영상">영상</option>
+          </select>
+        </div>
+        <div style="flex:1 1 160px;">
+          <label class="mini">신뢰도</label>
+          <select id="cred">
+            <option value="">전체</option>
+            <option value="A">A(높음)</option>
+            <option value="B">B(보통)</option>
+            <option value="C">C(낮음)</option>
+          </select>
+        </div>
+        <div style="flex:1 1 160px;">
+          <label class="mini">최신성</label>
+          <select id="fresh">
+            <option value="">전체</option>
+            <option value="recent">최근 5년</option>
+            <option value="old">5년 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="search">검색</button>
+        <button class="secondary" id="smartSearch">전략 기반 추천 검색</button>
+        <span class="hint">팁: 검색어에 핵심 키워드 + 범위(대상/기간) + 해결(방법/효과/사례)를 섞어보세요.</span>
+      </div>
+      <div class="hr"></div>
+
+      <div class="list" id="results"></div>
+    </div>
+
+    <!-- RIGHT: Selected + Facts + Notebook -->
+    <div class="card">
+      <h2>접근(자료 읽기) & 정보 추출</h2>
+
+      <div class="panel">
+        <div>
+          <p class="hint"><b>선정한 자료</b> (최대 3개)</p>
+          <div class="list" id="picked"></div>
+          <p class="mini">선정 기준 예시: 출처 분명 + 날짜 확인 + 근거 있음 + 교차확인 가능</p>
+        </div>
+
+        <div>
+          <p class="hint"><b>열어본 자료의 팩트(정보)</b>를 골라 노트에 담으세요</p>
+          <div class="facts" id="facts"></div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h2 style="margin-top:0">탐색 노트(추출/정리/출처기록)</h2>
+      <p class="mini">
+        아래 노트는 자동으로 누적됩니다. 팩트는 <span class="kbd">[팩트]</span>, 출처는 <span class="kbd">[출처]</span> 형식으로 들어갑니다.
+      </p>
+      <textarea id="notebook" placeholder="게임 중 자동으로 채워집니다(직접 수정도 가능)."></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary" id="copyNote">노트 복사</button>
+        <button class="danger" id="clearNote">노트 비우기</button>
+      </div>
+
+      <div class="hr"></div>
+      <div class="out" id="log">게임 로그가 여기에 표시됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * =========================================
+ * ③ 정보탐색 게임 - 핵심 설계
+ * - 가상 정보원 DB: type, title, org, year, credibility(A/B/C), evidence(true/false), tags, facts[]
+ * - 학생은 검색/필터 → 자료 열기 → 좋은 자료 "선정" → 자료 내부 fact를 "추출"
+ * - 점수: 전략 적합도(키워드 일치), 최신성, 신뢰도, 근거, 다양성(서로 다른 type)로 가산/감산
+ * - ② 파일이 있다면 localStorage에서 전략(키워드/평가기준/주제)을 읽어 힌트/추천검색에 사용
+ * =========================================
+ */
+
+const GAME_KEY = "info_search_game_step3_v1";
+// (선택) 이전 ①~②에서 쓰던 키(혹시 동일하게 써둔 경우 자동 인식)
+const STRATEGY_KEYS = ["info_literacy_step1_2_v1", "taskDefinition_v1"];
+
+const $ = (id) => document.getElementById(id);
+
+// UI
+const ui = {
+  lvl: $("lvl"), score: $("score"), combo: $("combo"), time: $("time"),
+  pickedCount: $("pickedCount"), factCount: $("factCount"),
+  start: $("start"), reset: $("reset"), export: $("export"),
+  strategyHint: $("strategyHint"), progress: $("progress"), missionText: $("missionText"),
+  q: $("q"), type: $("type"), cred: $("cred"), fresh: $("fresh"),
+  search: $("search"), smartSearch: $("smartSearch"),
+  results: $("results"), picked: $("picked"), facts: $("facts"),
+  notebook: $("notebook"), copyNote: $("copyNote"), clearNote: $("clearNote"),
+  log: $("log")
+};
+
+// ---------- 가상 정보원 DB ----------
+const DB = [
+  {
+    id:"S1",
+    type:"공공기관",
+    title:"청소년 디지털 과몰입 예방 안내",
+    org:"(가상) 국가청소년정책연구기관",
+    year:2023,
+    credibility:"A",
+    evidence:true,
+    tags:["청소년","디지털","예방","가이드"],
+    snippet:"청소년의 디지털 과몰입 원인, 예방 교육 방법, 가정·학교 실천 수칙을 정리한 안내 자료.",
+    facts:[
+      {text:"예방 교육은 규칙 만들기와 대안 활동(운동/독서/취미)을 함께 제시할 때 효과가 높다고 보고됨.", kind:"해결"},
+      {text:"과몰입 위험 신호로 수면 부족, 집중력 저하, 짜증 증가 등이 나타날 수 있다고 정리함.", kind:"원인/증상"},
+      {text:"학교에서는 학급 규칙 + 사용 시간 점검 + 상담 연결을 함께 운영하는 것을 권장함.", kind:"실천"}
+    ]
+  },
+  {
+    id:"S2",
+    type:"통계",
+    title:"청소년 스마트폰 사용 실태(요약 통계)",
+    org:"(가상) 공공데이터포털",
+    year:2022,
+    credibility:"A",
+    evidence:true,
+    tags:["통계","사용시간","청소년"],
+    snippet:"연령대별 사용시간, 과의존 위험군 비율 등 주요 지표를 그래프 형태로 제공.",
+    facts:[
+      {text:"중학생 집단에서 ‘과의존 위험’으로 분류되는 비율이 특정 연도에 상승했다는 지표가 제시됨.", kind:"현황(통계)"},
+      {text:"평일 대비 주말 사용 시간이 더 길게 나타나는 경향이 관찰됨.", kind:"현황(통계)"},
+      {text:"사용시간이 늘수록 수면시간 감소 지표가 함께 변하는 경향이 나타남.", kind:"현황(통계)"}
+    ]
+  },
+  {
+    id:"S3",
+    type:"뉴스",
+    title:"학교에서 진행한 디지털 습관 개선 프로그램 사례",
+    org:"(가상) 지역신문",
+    year:2021,
+    credibility:"B",
+    evidence:true,
+    tags:["사례","학교프로그램","캠페인"],
+    snippet:"학교가 진행한 캠페인과 학생 참여 활동(사용시간 기록, 가족 협약 등)을 소개.",
+    facts:[
+      {text:"사용시간 기록표를 2주 운영한 뒤 스스로 패턴을 돌아보는 활동이 도움이 되었다고 학생 인터뷰가 실림.", kind:"사례"},
+      {text:"가족과 함께 ‘사용 약속’을 정한 뒤 갈등이 줄었다는 사례가 소개됨.", kind:"사례"}
+    ]
+  },
+  {
+    id:"S4",
+    type:"연구",
+    title:"청소년 미디어 사용과 학습 집중의 관계(쉬운 요약)",
+    org:"(가상) 교육연구센터",
+    year:2019,
+    credibility:"A",
+    evidence:true,
+    tags:["연구","집중","학습"],
+    snippet:"연구 결과를 학생 수준으로 요약한 자료. 용어 설명 포함.",
+    facts:[
+      {text:"사용 시간이 길어질수록 학습 집중과 관련된 자기조절 점수가 낮게 나타나는 경향이 보고됨.", kind:"근거(연구)"},
+      {text:"사용 목적(학습/소통/게임)에 따라 영향이 다르게 나타날 수 있다고 설명함.", kind:"근거(연구)"}
+    ]
+  },
+  {
+    id:"S5",
+    type:"전문가",
+    title:"상담 전문가 Q&A: 과의존을 줄이는 대화법",
+    org:"(가상) 청소년상담센터",
+    year:2020,
+    credibility:"A",
+    evidence:true,
+    tags:["상담","대화","가정"],
+    snippet:"부모·교사가 사용할 수 있는 대화 예시와 조언을 제공.",
+    facts:[
+      {text:"비난보다 ‘관찰-느낌-요청’ 방식으로 말하면 갈등이 줄어들 수 있다고 조언함.", kind:"해결"},
+      {text:"규칙을 정할 때는 학생이 선택권을 일부 가지도록 하면 지속되기 쉽다고 설명함.", kind:"해결"}
+    ]
+  },
+  {
+    id:"S6",
+    type:"도서",
+    title:"중학생을 위한 디지털 습관 만들기(책 요약)",
+    org:"(가상) 학교도서관",
+    year:2017,
+    credibility:"B",
+    evidence:true,
+    tags:["책","습관","자기관리"],
+    snippet:"자기조절 전략, 목표 설정, 사용시간 관리 방법을 사례 중심으로 설명.",
+    facts:[
+      {text:"목표를 ‘하루 10분 줄이기’처럼 작게 시작하면 성공 확률이 높다고 제안함.", kind:"해결"},
+      {text:"사용 전 ‘왜 쓰는지’ 목적을 적어보는 습관이 충동 사용을 줄이는 데 도움 된다고 소개함.", kind:"실천"}
+    ]
+  },
+  {
+    id:"S7",
+    type:"뉴스",
+    title:"충격! 3일 만에 스마트폰 중독을 고친 비법(광고형 콘텐츠)",
+    org:"(가상) 클릭유도매체",
+    year:2024,
+    credibility:"C",
+    evidence:false,
+    tags:["광고","과장","검증필요"],
+    snippet:"극단적 표현과 구매 유도 문구가 많은 기사형 광고. 출처와 근거가 불명확.",
+    facts:[
+      {text:"‘무조건 앱을 삭제하면 3일 만에 해결’ 같은 단정적 주장만 반복됨.", kind:"주의(낮은 신뢰)"},
+      {text:"검증 자료나 통계 없이 개인 경험담만 강조함.", kind:"주의(낮은 신뢰)"}
+    ]
+  },
+  {
+    id:"S8",
+    type:"영상",
+    title:"다큐 클립: 청소년 디지털 사용의 장단점",
+    org:"(가상) 공영방송",
+    year:2018,
+    credibility:"A",
+    evidence:true,
+    tags:["영상","장단점","균형"],
+    snippet:"장점(학습/소통)과 단점(수면/집중) 사례를 균형 있게 다룸.",
+    facts:[
+      {text:"디지털 사용은 무조건 나쁜 것이 아니라 ‘균형’이 중요하다는 관점을 제시함.", kind:"관점"},
+      {text:"수면과 학습에 미치는 영향을 실제 사례 인터뷰로 보여줌.", kind:"사례"}
+    ]
+  },
+  {
+    id:"S9",
+    type:"직접조사",
+    title:"우리 반 스마트폰 사용 설문(템플릿)",
+    org:"(가상) 수업 자료",
+    year:2025,
+    credibility:"B",
+    evidence:true,
+    tags:["설문","직접조사","학급"],
+    snippet:"문항 예시와 결과 정리 방법이 포함된 설문 템플릿.",
+    facts:[
+      {text:"설문 문항은 ‘사용 시간’뿐 아니라 ‘사용 목적’도 함께 묻는 것이 해석에 도움이 됨.", kind:"방법"},
+      {text:"응답 수가 적으면 일반화가 어렵다는 주의점이 함께 안내됨.", kind:"주의"}
+    ]
+  }
+];
+
+// ---------- 상태 ----------
+const state = {
+  running:false,
+  level:1,
+  score:0,
+  combo:0,
+  timeLeftSec:300, // 5분
+  timer:null,
+
+  // 전략(②에서 읽어온 값)
+  strategy:{
+    topic:"",
+    kwCore:"",
+    kwRelated:"",
+    kwScope:"",
+    kwSolution:"",
+    evals:[]
+  },
+
+  pickedIds:new Set(),
+  openedId:null,
+  extractedFacts:[], // {sourceId, factText, kind, points}
+  eventLog:[]
+};
+
+// ---------- 전략 로드 ----------
+function loadStrategy(){
+  // 기본
+  const fallback = {
+    topic:"(주제 미설정)",
+    kwCore:"",
+    kwRelated:"",
+    kwScope:"",
+    kwSolution:"",
+    evals:["출처 분명","날짜 확인","근거 있음","광고 구분","교차 확인"]
+  };
+
+  for(const k of STRATEGY_KEYS){
+    const raw = localStorage.getItem(k);
+    if(!raw) continue;
+    try{
+      const d = JSON.parse(raw);
+      // 두 형태(taskDefinition_v1, info_literacy_step1_2_v1) 모두 대응
+      const topic = d.topic || fallback.topic;
+      const kwCore = d.kwCore || "";
+      const kwRelated = d.kwRelated || "";
+      const kwScope = d.kwScope || "";
+      const kwSolution = d.kwSolution || "";
+      const evals = (d.evalChecks && d.evalChecks.length) ? d.evalChecks
+                : (d.qualChecks && d.qualChecks.length) ? d.qualChecks
+                : fallback.evals;
+
+      state.strategy = { topic, kwCore, kwRelated, kwScope, kwSolution, evals };
+      return;
+    }catch(e){/* ignore */}
+  }
+  state.strategy = fallback;
+}
+
+// ---------- UI 업데이트 ----------
+function fmtTime(sec){
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function setLog(msg){
+  state.eventLog.push(msg);
+  if(state.eventLog.length > 20) state.eventLog.shift();
+  ui.log.textContent = state.eventLog.join("\n");
+}
+
+function updateHUD(){
+  ui.lvl.textContent = String(state.level);
+  ui.score.textContent = String(state.score);
+  ui.combo.textContent = String(state.combo);
+  ui.time.textContent = fmtTime(state.timeLeftSec);
+  ui.pickedCount.textContent = String(state.pickedIds.size);
+  ui.factCount.textContent = String(state.extractedFacts.length);
+
+  const totalGoal = 3 + 5; // 자료 3 + 팩트 5
+  const done = Math.min(3, state.pickedIds.size) + Math.min(5, state.extractedFacts.length);
+  const pct = Math.round((done / totalGoal) * 100);
+  ui.progress.style.width = `${pct}%`;
+
+  const st = state.strategy;
+  const hintParts = [];
+  if(st.topic && st.topic !== "(주제 미설정)") hintParts.push(`주제: ${st.topic}`);
+  if(st.kwCore) hintParts.push(`핵심키워드: ${st.kwCore}`);
+  if(st.kwScope) hintParts.push(`범위: ${st.kwScope}`);
+  if(st.kwSolution) hintParts.push(`해결: ${st.kwSolution}`);
+  hintParts.push(`좋은 자료 기준: ${st.evals.slice(0,3).join(", ")}…`);
+  ui.strategyHint.textContent = hintParts.join(" | ");
+
+  if(state.level === 1){
+    ui.missionText.innerHTML = `미션: <b>좋은 자료 3개</b>를 선정하세요(출처/날짜/근거/교차확인). 그 다음 자료 안에서 <b>팩트 5개</b>를 찾아 노트에 추출하면 레벨업!`;
+  }else{
+    ui.missionText.innerHTML = `미션(레벨 2): <b>다양한 정보원(서로 다른 종류) 2개 이상</b>을 포함하고, <b>낮은 신뢰(C)</b> 자료는 피하면서 팩트를 더 정확히 정리해 점수를 올리세요!`;
+  }
+}
+
+function saveGame(){
+  const data = {
+    ...state,
+    // Set은 JSON이 안 되니까 배열로
+    pickedIds:[...state.pickedIds],
+    timer:null
+  };
+  localStorage.setItem(GAME_KEY, JSON.stringify(data));
+}
+
+function loadGame(){
+  const raw = localStorage.getItem(GAME_KEY);
+  if(!raw) return false;
+  try{
+    const d = JSON.parse(raw);
+    state.running = false;
+    state.level = d.level || 1;
+    state.score = d.score || 0;
+    state.combo = d.combo || 0;
+    state.timeLeftSec = d.timeLeftSec ?? 300;
+    state.pickedIds = new Set(d.pickedIds || []);
+    state.openedId = d.openedId || null;
+    state.extractedFacts = d.extractedFacts || [];
+    state.eventLog = d.eventLog || [];
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+// ---------- 검색 ----------
+function tokenize(s){
+  return (s || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function matchScore(source, queryTokens){
+  // 키워드 일치 + 태그 + 제목/스니펫
+  const hay = (source.title + " " + source.snippet + " " + source.tags.join(" ")).toLowerCase();
+  let score = 0;
+  for(const t of queryTokens){
+    if(hay.includes(t)) score += 2;
+  }
+  // 전략 핵심키워드 보너스
+  const st = state.strategy;
+  for(const kw of tokenize(st.kwCore)){
+    if(kw && hay.includes(kw)) score += 3;
+  }
+  return score;
+}
+
+function filterDB(){
+  const q = ui.q.value.trim();
+  const qTokens = tokenize(q);
+
+  const type = ui.type.value;
+  const cred = ui.cred.value;
+  const fresh = ui.fresh.value;
+
+  let items = DB.slice();
+
+  if(type) items = items.filter(x => x.type === type);
+  if(cred) items = items.filter(x => x.credibility === cred);
+  if(fresh){
+    const isRecent = (y) => (new Date().getFullYear() - y) <= 5;
+    items = items.filter(x => fresh === "recent" ? isRecent(x.year) : !isRecent(x.year));
+  }
+
+  // 검색어 없으면 기본 정렬(신뢰도/최신성 중심)
+  if(!qTokens.length){
+    items.sort((a,b) => {
+      const credRank = {A:3,B:2,C:1};
+      return (credRank[b.credibility]-credRank[a.credibility]) || (b.year-a.year);
+    });
+    return items.slice(0,8);
+  }
+
+  // 검색어 있으면 매칭 점수로 정렬
+  items = items
+    .map(x => ({x, s: matchScore(x, qTokens)}))
+    .filter(o => o.s > 0)
+    .sort((a,b) => b.s - a.s || (b.x.year-a.x.year))
+    .map(o => o.x);
+
+  return items.slice(0,8);
+}
+
+// ---------- 렌더링 ----------
+function badgeCred(c){
+  if(c==="A") return "A(높음)";
+  if(c==="B") return "B(보통)";
+  return "C(낮음)";
+}
+
+function renderResults(list){
+  ui.results.innerHTML = "";
+  if(!list.length){
+    ui.results.innerHTML = `<div class="source"><p class="hint">검색 결과가 없습니다. 검색어를 바꿔보세요.</p></div>`;
+    return;
+  }
+  for(const s of list){
+    const el = document.createElement("div");
+    el.className = "source";
+    el.innerHTML = `
+      <div class="top">
+        <div>
+          <p class="title">${s.title}</p>
+          <div class="meta">
+            <span class="tag">${s.type}</span>
+            <span class="tag">${badgeCred(s.credibility)}</span>
+            <span class="tag">${s.year}년</span>
+            <span class="tag">${s.evidence ? "근거 있음" : "근거 없음"}</span>
+            <span class="tag">${s.org}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="secondary" data-open="${s.id}" type="button">열기</button>
+          <button data-pick="${s.id}" type="button">선정</button>
+        </div>
+      </div>
+      <p class="snippet">${s.snippet}</p>
+    `;
+    ui.results.appendChild(el);
+  }
+
+  ui.results.querySelectorAll("button[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openSource(btn.getAttribute("data-open")));
+  });
+  ui.results.querySelectorAll("button[data-pick]").forEach(btn => {
+    btn.addEventListener("click", () => pickSource(btn.getAttribute("data-pick")));
+  });
+}
+
+function renderPicked(){
+  ui.picked.innerHTML = "";
+  if(!state.pickedIds.size){
+    ui.picked.innerHTML = `<div class="source"><p class="hint">아직 선정한 자료가 없습니다.</p></div>`;
+    return;
+  }
+  for(const id of state.pickedIds){
+    const s = DB.find(x => x.id === id);
+    if(!s) continue;
+    const el = document.createElement("div");
+    el.className = "source";
+    el.innerHTML = `
+      <div class="top">
+        <div>
+          <p class="title">${s.title}</p>
+          <div class="meta">
+            <span class="tag">${s.type}</span>
+            <span class="tag">${badgeCred(s.credibility)}</span>
+            <span class="tag">${s.year}년</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="secondary" data-open="${s.id}" type="button">열기</button>
+          <button class="danger" data-unpick="${s.id}" type="button">해제</button>
+        </div>
+      </div>
+      <p class="snippet">출처: ${s.org} | 가상 URL: https://example.edu/${s.id}</p>
+    `;
+    ui.picked.appendChild(el);
+  }
+
+  ui.picked.querySelectorAll("button[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openSource(btn.getAttribute("data-open")));
+  });
+  ui.picked.querySelectorAll("button[data-unpick]").forEach(btn => {
+    btn.addEventListener("click", () => unpickSource(btn.getAttribute("data-unpick")));
+  });
+}
+
+function renderFacts(sourceId){
+  ui.facts.innerHTML = "";
+  const s = DB.find(x => x.id === sourceId);
+  if(!s){
+    ui.facts.innerHTML = `<div class="fact"><p class="hint">자료를 열면 팩트가 나타납니다.</p></div>`;
+    return;
+  }
+  for(const f of s.facts){
+    const el = document.createElement("div");
+    el.className = "fact";
+    el.innerHTML = `
+      <b>${f.text}</b>
+      <small>유형: ${f.kind}</small>
+      <div class="actions">
+        <button class="secondary" data-extract="${s.id}" data-text="${escapeAttr(f.text)}" data-kind="${escapeAttr(f.kind)}" type="button">팩트 추출</button>
+      </div>
+    `;
+    ui.facts.appendChild(el);
+  }
+
+  ui.facts.querySelectorAll("button[data-extract]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      extractFact(btn.getAttribute("data-extract"), btn.getAttribute("data-text"), btn.getAttribute("data-kind"));
+    });
+  });
+}
+
+function escapeAttr(s){
+  return String(s).replaceAll('"','&quot;');
+}
+
+// ---------- 게임 규칙 ----------
+function canAct(){
+  if(!state.running){
+    setLog("⚠️ 아직 게임이 시작되지 않았어요. '게임 시작'을 눌러주세요.");
+    return false;
+  }
+  if(state.timeLeftSec <= 0){
+    setLog("⏳ 시간이 끝났어요! 리셋하거나 CSV 저장으로 결과를 남길 수 있어요.");
+    return false;
+  }
+  return true;
+}
+
+function addScore(points, reason){
+  state.score += points;
+  if(points > 0) state.combo += 1;
+  else state.combo = 0;
+
+  // 콤보 보너스
+  if(state.combo && state.combo % 3 === 0){
+    state.score += 5;
+    setLog(`🔥 콤보 보너스 +5! (콤보 ${state.combo})`);
+  }
+
+  setLog(`${points >= 0 ? "✅" : "❌"} ${reason} (${points >=0 ? "+" : ""}${points})`);
+  updateHUD();
+  saveGame();
+}
+
+function pickQualityScore(s){
+  // 신뢰도/근거/최신성 기반
+  let p = 0;
+  if(s.credibility === "A") p += 15;
+  else if(s.credibility === "B") p += 8;
+  else p -= 10;
+
+  if(s.evidence) p += 8;
+  else p -= 6;
+
+  const age = (new Date().getFullYear() - s.year);
+  if(age <= 5) p += 6;
+  else p -= 2;
+
+  // 전략 키워드 적합도
+  const stTokens = tokenize(state.strategy.kwCore);
+  const hay = (s.title + " " + s.snippet + " " + s.tags.join(" ")).toLowerCase();
+  const hit = stTokens.filter(t => hay.includes(t)).length;
+  if(hit >= 2) p += 6;
+  else if(hit === 1) p += 3;
+
+  return p;
+}
+
+function diversityBonusIfAny(newSource){
+  // 서로 다른 type 다양성 보너스
+  const types = new Set([...state.pickedIds].map(id => (DB.find(x=>x.id===id)||{}).type));
+  if(types.size >= 1 && !types.has(newSource.type)) return 6;
+  return 0;
+}
+
+// ---------- 행동: 열기/선정/해제/추출 ----------
+function openSource(id){
+  if(!canAct()) return;
+  const s = DB.find(x => x.id === id);
+  if(!s) return;
+  state.openedId = id;
+  renderFacts(id);
+  setLog(`📖 자료 열기: ${s.title} (${s.type}, ${badgeCred(s.credibility)}, ${s.year})`);
+  // “접근” 행동 보상(단, 광고형 C는 경고)
+  if(s.credibility === "C"){
+    addScore(-2, "낮은 신뢰(C) 자료를 열어봄: 광고/과장 가능성 확인 필요");
+  }else{
+    addScore(+2, "자료를 열어 내용을 확인함(접근)");
+  }
+  saveGame();
+}
+
+function pickSource(id){
+  if(!canAct()) return;
+  if(state.pickedIds.has(id)){
+    setLog("이미 선정한 자료예요.");
+    return;
+  }
+  if(state.pickedIds.size >= 3){
+    setLog("선정은 최대 3개까지 가능해요. 먼저 하나 해제해보세요.");
+    return;
+  }
+  const s = DB.find(x => x.id === id);
+  if(!s) return;
+
+  state.pickedIds.add(id);
+  renderPicked();
+
+  let pts = pickQualityScore(s);
+  pts += diversityBonusIfAny(s);
+
+  // 미션 가이드: C는 큰 감점
+  if(s.credibility === "C") pts -= 10;
+
+  addScore(pts, `자료 선정: ${s.type} / ${badgeCred(s.credibility)} / ${s.year} / ${s.evidence ? "근거 있음" : "근거 없음"}`);
+
+  // 노트에 출처 자동 기록
+  const url = `https://example.edu/${s.id}`;
+  appendToNotebook(`[출처] ${s.title} | ${s.org} | ${s.year} | ${url}`);
+
+  checkLevelUp();
+}
+
+function unpickSource(id){
+  if(!canAct()) return;
+  if(!state.pickedIds.has(id)) return;
+  state.pickedIds.delete(id);
+  renderPicked();
+  addScore(-3, "자료를 해제함(선정 수 감소)");
+  checkLevelUp();
+}
+
+function extractFact(sourceId, text, kind){
+  if(!canAct()) return;
+  if(state.extractedFacts.length >= 5 && state.level === 1){
+    setLog("레벨 1 목표(팩트 5개)를 이미 달성했어요! 레벨업을 확인해보세요.");
+    checkLevelUp();
+    return;
+  }
+  const s = DB.find(x => x.id === sourceId);
+  if(!s) return;
+
+  // 중복 추출 방지
+  const already = state.extractedFacts.some(f => f.sourceId===sourceId && f.factText===text);
+  if(already){
+    addScore(-1, "같은 팩트를 중복 추출함");
+    return;
+  }
+
+  // 점수: 신뢰도 + 근거 + 전략 적합 + 선정자료 여부
+  let pts = 6;
+  if(s.credibility === "A") pts += 6;
+  else if(s.credibility === "B") pts += 2;
+  else pts -= 6;
+
+  if(s.evidence) pts += 2;
+  else pts -= 2;
+
+  if(state.pickedIds.has(sourceId)) pts += 3; // 선정 자료에서 추출 보너스
+  else pts -= 1; // 선정 안 하고 막 추출하면 약간 감점(습관 유도)
+
+  // 키워드 적합(핵심키워드가 들어있으면 보너스)
+  const hay = (text + " " + kind).toLowerCase();
+  const coreTokens = tokenize(state.strategy.kwCore);
+  const hit = coreTokens.filter(t => hay.includes(t)).length;
+  if(hit >= 1) pts += 2;
+
+  state.extractedFacts.push({sourceId, factText:text, kind, points:pts});
+  addScore(pts, `팩트 추출: (${kind})`);
+
+  // 노트에 자동 기록
+  appendToNotebook(`[팩트] ${text}  (출처: ${s.title}, ${s.year})`);
+
+  updateHUD();
+  saveGame();
+  checkLevelUp();
+}
+
+function appendToNotebook(line){
+  const cur = ui.notebook.value.trim();
+  ui.notebook.value = cur ? (cur + "\n" + line) : line;
+}
+
+// ---------- 레벨업/클리어 ----------
+function checkLevelUp(){
+  const pickedOk = state.pickedIds.size >= 3;
+  const factOk = state.extractedFacts.length >= 5;
+
+  if(state.level === 1 && pickedOk && factOk){
+    state.level = 2;
+    addScore(+20, "레벨업! (좋은 자료 3개 + 팩트 5개 달성)");
+    setLog("🎉 레벨 2 미션: 서로 다른 종류의 정보원을 더 다양하게 활용하고, 낮은 신뢰(C) 자료는 피해서 점수를 올려보세요.");
+  }
+  updateHUD();
+}
+
+function tick(){
+  state.timeLeftSec -= 1;
+  if(state.timeLeftSec <= 0){
+    state.timeLeftSec = 0;
+    stopTimer();
+    setLog("⏳ 시간 종료! CSV 저장으로 결과를 제출할 수 있어요.");
+  }
+  updateHUD();
+  saveGame();
+}
+
+function startTimer(){
+  stopTimer();
+  state.timer = setInterval(tick, 1000);
+}
+
+function stopTimer(){
+  if(state.timer){
+    clearInterval(state.timer);
+    state.timer = null;
+  }
+}
+
+// ---------- 추천 검색 ----------
+function smartSearch(){
+  const st = state.strategy;
+  const parts = [];
+  if(st.kwScope) parts.push(st.kwScope);
+  if(st.kwCore) parts.push(st.kwCore);
+  if(st.kwSolution) parts.push(st.kwSolution);
+  // fallback: topic
+  if(!parts.length && st.topic) parts.push(st.topic);
+
+  // 간단 조합
+  const q = `${parts.join(" ")} 통계 사례`;
+  ui.q.value = q.trim();
+  doSearch();
+  setLog("🧠 전략 기반 추천 검색을 실행했어요.");
+}
+
+// ---------- 검색 실행 ----------
+function doSearch(){
+  if(!canAct()) return;
+  const list = filterDB();
+  renderResults(list);
+  setLog(`🔎 검색 완료: 결과 ${list.length}개`);
+  saveGame();
+}
+
+// ---------- CSV 저장 ----------
+function exportCSV(){
+  const now = new Date();
+  const pad = (n)=>String(n).padStart(2,"0");
+  const time = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const picked = [...state.pickedIds].map(id => {
+    const s = DB.find(x=>x.id===id);
+    if(!s) return "";
+    return `${s.title} (${s.org}, ${s.year}, ${s.type}, ${s.credibility})`;
+  }).filter(Boolean).join(" | ");
+
+  const facts = state.extractedFacts.map(f => {
+    const s = DB.find(x=>x.id===f.sourceId);
+    return `${f.kind}: ${f.factText} [${s ? s.title : f.sourceId}]`;
+  }).join(" || ");
+
+  const headers = ["time","level","score","picked_sources","facts","notebook"];
+  const row = [
+    time,
+    String(state.level),
+    String(state.score),
+    picked,
+    facts,
+    ui.notebook.value.replaceAll("\n"," / ")
+  ];
+
+  function csvCell(s){
+    const t = String(s ?? "");
+    if (/[,"\n]/.test(t)) return `"${t.replaceAll('"','""')}"`;
+    return t;
+  }
+  const csv = headers.map(csvCell).join(",") + "\n" + row.map(csvCell).join(",");
+
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `info_search_game_step3_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  setLog("💾 CSV 저장 완료!");
+}
+
+// ---------- 게임 시작/리셋 ----------
+function startGame(){
+  state.running = true;
+  if(state.timeLeftSec <= 0) state.timeLeftSec = 300;
+  startTimer();
+  setLog("▶️ 게임 시작! 검색 → 열기 → 좋은 자료 선정 → 팩트 추출 순서로 진행해보세요.");
+  updateHUD();
+  saveGame();
+}
+
+function resetGame(){
+  stopTimer();
+  state.running = false;
+  state.level = 1;
+  state.score = 0;
+  state.combo = 0;
+  state.timeLeftSec = 300;
+  state.pickedIds = new Set();
+  state.openedId = null;
+  state.extractedFacts = [];
+  state.eventLog = [];
+  ui.notebook.value = "";
+  ui.q.value = "";
+  ui.type.value = "";
+  ui.cred.value = "";
+  ui.fresh.value = "";
+  ui.results.innerHTML = "";
+  ui.picked.innerHTML = "";
+  ui.facts.innerHTML = "";
+  setLog("🔄 리셋 완료. 다시 시작해보세요!");
+  updateHUD();
+  saveGame();
+}
+
+// ---------- 복사/노트 ----------
+async function copyNotebook(){
+  const text = ui.notebook.value;
+  try{
+    await navigator.clipboard.writeText(text);
+    setLog("📋 노트를 복사했어요.");
+  }catch(e){
+    // fallback
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    setLog("📋 노트를 복사했어요.");
+  }
+}
+
+function clearNotebook(){
+  ui.notebook.value = "";
+  setLog("🧹 노트를 비웠어요.");
+  saveGame();
+}
+
+// ---------- 초기화 ----------
+function init(){
+  loadStrategy();
+
+  const loaded = loadGame();
+  if(loaded){
+    // 저장된 상태 복원
+    renderPicked();
+    if(state.openedId) renderFacts(state.openedId);
+    ui.notebook.value = ui.notebook.value || ""; // 유지
+    if(state.eventLog.length) ui.log.textContent = state.eventLog.join("\n");
+  }else{
+    setLog("준비 완료. '게임 시작'을 누르면 시작됩니다.");
+  }
+
+  updateHUD();
+  ui.start.addEventListener("click", startGame);
+  ui.reset.addEventListener("click", resetGame);
+  ui.export.addEventListener("click", exportCSV);
+
+  ui.search.addEventListener("click", doSearch);
+  ui.smartSearch.addEventListener("click", () => { if(canAct()) smartSearch(); });
+
+  ui.q.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      doSearch();
+    }
+  });
+
+  ui.copyNote.addEventListener("click", copyNotebook);
+  ui.clearNote.addEventListener("click", clearNotebook);
+
+  // 화면 진입 시 자동 검색(선택)
+  // renderResults(filterDB());
+}
+
+init();
+</script>
+</body>
+</html>
